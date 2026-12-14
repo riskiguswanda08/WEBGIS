@@ -189,24 +189,6 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 #mapSearchBox{flex-shrink:0}
 .map-search-input{width:150px}
 
-/* ── Ambient weather overlay: rain particles / sun glow / drifting clouds ── */
-#weatherFxCanvas{position:absolute;inset:0;z-index:550;pointer-events:none}
-.weather-fx-sun{position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,200,80,.35) 0%,rgba(255,200,80,.12) 40%,transparent 70%);
-  z-index:410;pointer-events:none;animation:sunPulse 5s ease-in-out infinite}
-@keyframes sunPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
-.weather-fx-cloud{position:absolute;top:8%;width:140px;height:46px;z-index:410;pointer-events:none;opacity:.5;
-  background:radial-gradient(ellipse at 30% 60%,rgba(230,238,250,.55) 0%,transparent 65%),
-             radial-gradient(ellipse at 60% 40%,rgba(230,238,250,.45) 0%,transparent 65%),
-             radial-gradient(ellipse at 80% 65%,rgba(230,238,250,.4) 0%,transparent 65%);
-  filter:blur(2px);animation:cloudDrift linear infinite}
-@keyframes cloudDrift{from{transform:translateX(-160px)}to{transform:translateX(calc(100% + 160px))}}
-.weather-badge{position:absolute;bottom:10px;left:10px;z-index:900;display:flex;align-items:center;gap:6px}
-.weather-badge .map-fab{position:static}
-@media(prefers-reduced-motion:reduce){
-  #weatherFxCanvas,.weather-fx-sun,.weather-fx-cloud{display:none!important}
-}
-
 /* ── TIME-TRAVEL TIMELINE (animated elevation-over-time map mode) ── */
 .map-timeline{position:absolute;bottom:10px;left:10px;right:10px;z-index:900;background:rgba(var(--pn0),.92);border:1px solid rgba(59,158,255,.25);border-radius:var(--r);padding:9px 13px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(12px)}
 .map-timeline-play{background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -971,20 +953,12 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
     <span>Prediksi BMKG</span>
   </div>
-  <div class="tab" onclick="goTab('environment')" onmousedown="event.preventDefault()" role="tab" aria-selected="false" aria-controls="panel-environment" id="tabbtn-environment" tabindex="-1" onkeydown="tabKeydown(event,'environment')">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 3c0 8.5-1.5 12-9 17"/><path d="M11 20v-9"/><path d="M4 15c3-1 6-2.5 7-4"/></svg>
-    <span>Lingkungan</span>
-  </div>
 </div>
 
 <!-- DASHBOARD -->
 <div class="panel on" id="panel-dashboard">
   <div class="dash-scroll">
     <div class="hero" id="heroCard" style="display:none" aria-live="polite"></div>
-    <div class="chart-card" id="insightCard" style="display:none">
-      <div class="section-head">🧠 Ringkasan Eksekutif (Otomatis)</div>
-      <div id="insightBody" style="font-size:12px;color:var(--t2);line-height:1.7"></div>
-    </div>
     <div class="chart-card" id="rainOutlookCard" style="display:none">
       <div class="section-head">🌧️ Outlook Cuaca 3 Hari — Area Berisiko Tertinggi</div>
       <div style="font-size:10px;color:var(--t3);margin:-4px 0 10px">Perkiraan curah hujan kumulatif 3 hari ke depan dari stasiun terdekat tiap area, dipadukan dengan rata-rata skor risiko pit di area itu saat ini</div>
@@ -1060,13 +1034,6 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 <!-- MAP -->
 <div class="panel" id="panel-map" style="position:relative">
   <div id="map"></div>
-  <canvas id="weatherFxCanvas"></canvas>
-  <div class="weather-badge" id="weatherBadge" style="display:none">
-    <button class="map-fab" id="weatherToggleBtn" onclick="toggleWeatherFx()" aria-pressed="true">
-      <span id="weatherBadgeIcon">🌤️</span>
-      <span id="weatherBadgeLabel">Cerah</span>
-    </button>
-  </div>
   <div class="map-toolbar" id="mapToolbar">
     <button class="map-fab" id="mapFitBtn" onclick="fitMap()">
       <svg viewBox="0 0 24 24"><path d="M3 3h6m-6 0v6M21 3h-6m6 0v6M3 21h6m-6 0v-6M21 21h-6m6 0v-6"/></svg>
@@ -1197,53 +1164,14 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
       <div class="chart-wrap"><canvas id="chartAreaStatus"></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">Distribusi Skor Risiko</div>
-          <div class="chart-sub">Jumlah pit per tingkat skor risiko (0-100) — elevasi mentah tidak dipakai karena baseline tiap area berbeda dan tidak sebanding</div>
-        </div>
-        <button class="chart-maximize-btn" onclick="maximizeChart('elevDist')" title="Perbesar grafik" aria-label="Perbesar grafik">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-      <div class="chart-wrap"><canvas id="chartElevDist"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">Rata-rata Skor Risiko per Kontraktor</div>
-          <div class="chart-sub">Skor risiko komposit (0-100), bukan elevasi mentah — supaya kontraktor yang menangani area sulit tidak otomatis terlihat "buruk" karena baseline elevasi areanya memang berbeda</div>
-        </div>
-        <button class="chart-maximize-btn" onclick="maximizeChart('contractor')" title="Perbesar grafik" aria-label="Perbesar grafik">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-      <div class="chart-wrap compact"><canvas id="chartContractor"></canvas></div>
-    </div>
-    <div class="chart-card">
       <div class="chart-title">📊 Perbandingan Minggu Ini vs Minggu Lalu — per Area</div>
       <div class="chart-sub">Perubahan rata-rata elevasi dibanding periode sebelumnya, per area operasional</div>
       <div id="wowAreaTable"></div>
     </div>
     <div class="chart-card">
-      <div class="chart-title">📊 Perbandingan Minggu Ini vs Minggu Lalu — per Kontraktor</div>
-      <div class="chart-sub">Perubahan rata-rata elevasi dibanding periode sebelumnya, per kontraktor</div>
-      <div id="wowContractorTable"></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-title">⚙️ Efektivitas Pompa per Kontraktor</div>
-      <div class="chart-sub">Rata-rata perubahan elevasi per pompa aktif — nilai negatif (hijau) berarti pompa berhasil menurunkan level air; positif (merah) berarti level tetap naik meski pompa berjalan</div>
-      <div id="pumpEffTable"></div>
-    </div>
-    <div class="chart-card">
       <div class="chart-title">🔮 Proyeksi Overflow — Pit yang Perlu Diawasi ke Depan</div>
       <div class="chart-sub">Estimasi waktu tiap pit mencapai ambang overflow areanya jika tren elevasi saat ini berlanjut — status overflow yang sudah terjadi bisa dilihat di ribbon/daftar peringatan; ini fokus ke yang AKAN terjadi</div>
       <div id="overflowHeatmap"></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-title">Risk Gauge — Semua Pit</div>
-      <div class="chart-sub">Diurutkan dari skor risiko tertinggi. Gauge penuh + merah = risiko tertinggi (bukan sekadar elevasi tinggi/rendah). Klik untuk detail.</div>
-      <div class="gauge-grid" id="gaugeGrid"></div>
     </div>
   </div>
 </div>
@@ -1268,12 +1196,6 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
       <div class="chart-sub">Analisis otomatis tren hujan, potensi risiko overflow, dan rekomendasi</div>
       <div id="rainInsightBody" style="font-size:12px;color:var(--t2);line-height:1.7;margin-top:8px"></div>
     </div>
-    <div class="chart-card" id="correlationCard" style="display:none">
-      <div class="chart-title">🔗 Korelasi Hujan → Pit Terdekat</div>
-      <div class="chart-sub">Pit dicocokkan otomatis ke stasiun hujan terdekat berdasarkan jarak. Pit dengan tren naik + prakiraan hujan tinggi di stasiun terdekatnya ditandai berisiko.</div>
-      <div id="rainElevCorrStat" style="margin-bottom:10px"></div>
-      <div id="correlationBody" style="margin-top:8px"></div>
-    </div>
     <div class="chart-card">
       <div class="chart-head">
         <div class="chart-head-text">
@@ -1294,10 +1216,8 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
     <div>
       <div class="section-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <span>Detail per Stasiun — Hari Ini</span>
-        <button class="export-btn" onclick="verifyStationElevations()" title="Bandingkan elevasi manual stasiun dengan model DEM Open-Meteo">📐 Verifikasi Elevasi</button>
       </div>
       <div class="rain-station-grid" id="rainStations"></div>
-      <div id="elevVerifyResult"></div>
     </div>
   </div>
 </div>
@@ -1358,112 +1278,6 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
     </div>
 
     <div style="font-size:9.5px;color:var(--t3);margin:4px 2px 24px">Sumber data: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika) — api.bmkg.go.id/publik/prakiraan-cuaca. Prakiraan diperbarui BMKG 2× sehari. Batas desa: SHP internal (batas_desa.zip).</div>
-  </div>
-</div>
-
-<!-- LINGKUNGAN: DEBIT SUNGAI (Open-Meteo Flood/GloFAS) + KUALITAS UDARA (Open-Meteo Air Quality) -->
-<div class="panel" id="panel-environment">
-  <div class="rain-scroll" id="envScroll">
-    <div class="rain-header">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <div style="flex:1;min-width:200px">
-          <div class="rain-header-title">🌿 Lingkungan — Debit Sungai &amp; Kualitas Udara</div>
-          <div class="rain-header-sub">Debit sungai riil (diidentifikasi dari OpenStreetMap, dicocokkan ke tiap pit dalam batas IUPK) dari model GloFAS untuk deteksi dini limpasan, dan kualitas udara (PM2.5/PM10) — bisa dipilih di lokasi manapun lewat peta interaktif — untuk memantau debu &amp; asap di wilayah kerja. Sumber: OpenStreetMap, Open-Meteo Flood API &amp; Air Quality API.</div>
-        </div>
-        <div style="text-align:right;flex-shrink:0">
-          <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace" id="envUpdated"></div>
-          <button class="export-btn" onclick="loadEnvironmental(true)" style="margin-top:6px">🔄 Muat Ulang</button>
-        </div>
-      </div>
-      <div class="rain-kpi-row" id="envKpiRow"></div>
-    </div>
-
-    <div class="chart-card" id="envFloodInsightCard" style="display:none">
-      <div class="chart-title">🌊 Insight Debit Sungai</div>
-      <div class="chart-sub">Perbandingan rata-rata debit 3 hari terakhir vs proyeksi 3 hari ke depan per stasiun terdekat</div>
-      <div id="envFloodInsightBody" style="font-size:12px;color:var(--t2);line-height:1.7;margin-top:8px"></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">Debit Sungai Terdekat — Histori &amp; Proyeksi (GloFAS)</div>
-          <div class="chart-sub">Garis solid = histori, garis putus-putus = proyeksi. Resolusi model ±5 km, sungai terdekat dari tiap titik.</div>
-        </div>
-        <button class="chart-maximize-btn" onclick="maximizeChart('flood')" title="Perbesar grafik" aria-label="Perbesar grafik">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-      <div class="chart-wrap"><canvas id="chartFlood"></canvas></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">🗺️ Peta Sungai — Wilayah Kerja (IUPK)</div>
-          <div class="chart-sub">Sungai dari data OpenStreetMap dalam &amp; sekitar batas IUPK — <b>bukan</b> dari koordinat rain gauge. Klik pit (titik ungu) atau sungai yang tersorot cyan untuk melihat debit terkininya.</div>
-        </div>
-      </div>
-      <div id="envRiverMap" style="height:340px;border-radius:var(--r);overflow:hidden"></div>
-      <div id="envRiverMapStatus" style="font-size:10.5px;color:var(--t3);margin-top:8px"></div>
-    </div>
-
-    <div>
-      <div class="section-head">Detail Debit per Stasiun — Hari Ini</div>
-      <div class="rain-station-grid" id="envFloodStations"></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">❓ Status Debit &amp; Kekeruhan — Penjelasan Singkat</div>
-      <div style="font-size:11.5px;color:var(--t2);line-height:1.8;margin-top:8px">
-        <div><b style="color:var(--t1)">Status debit (Normal / Di Atas / Di Bawah Normal)</b> — membandingkan debit hari ini dengan climatology GloFAS sendiri (rata-rata &amp; sebaran 20 tahun data model untuk tanggal yang sama). "% median" menunjukkan seberapa jauh dari nilai tengah musiman. Ini data model riil, bukan tebakan.</div>
-        <div style="margin-top:8px"><b style="color:var(--t1)">💧 Estimasi Kekeruhan (proxy)</b> — <b>bukan hasil pengukuran turbidity/TSS sebenarnya</b>. Tidak ada API gratis &amp; real-time untuk kekeruhan atau TSS di titik sembarang; data itu butuh sensor fisik di lapangan atau pemrosesan citra satelit (mis. indeks NDTI dari Sentinel-2). Yang kami tampilkan adalah perkiraan kualitatif dari dua sinyal yang berkorelasi kuat dengan sedimen tersuspensi: <b>anomali debit</b> (di atas/di bawah normal musiman) dan <b>curah hujan kumulatif 3 hari terakhir</b> — makin tinggi keduanya, makin besar potensi limpasan membawa sedimen.</div>
-        <div style="margin-top:8px;color:var(--t3);font-size:10px">Pakai proxy ini sebagai sinyal awal untuk memutuskan kapan perlu sampling air langsung — bukan sebagai pengganti pengukuran turbidity/TSS aktual untuk pelaporan resmi.</div>
-      </div>
-    </div>
-
-
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">📍 Pilih Lokasi — Kualitas Udara</div>
-          <div class="chart-sub">Klik titik pantau tetap untuk lihat PM2.5/PM10-nya langsung di peta, atau klik area kosong mana pun di dalam batas IUPK untuk mengambil &amp; menampilkan kualitas udara titik itu.</div>
-        </div>
-      </div>
-      <div id="envAqMap" style="height:340px;border-radius:var(--r);overflow:hidden"></div>
-      <div id="envAqMapStatus" style="font-size:10.5px;color:var(--t3);margin-top:8px"></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">Kualitas Udara — PM2.5 &amp; PM10 (48 Jam Terakhir + Prakiraan)</div>
-          <div class="chart-sub">Kategori indikatif berdasarkan ambang PM2.5/PM10 umum — bukan ISPU resmi KLHK.</div>
-        </div>
-        <button class="chart-maximize-btn" onclick="maximizeChart('aq')" title="Perbesar grafik" aria-label="Perbesar grafik">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-      <div class="chart-wrap"><canvas id="chartAQ"></canvas></div>
-    </div>
-
-    <div>
-      <div class="section-head">Detail Kualitas Udara per Stasiun — Saat Ini</div>
-      <div class="rain-station-grid" id="envAQStations"></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">❓ Istilah Kualitas Udara — Penjelasan Singkat</div>
-      <div style="font-size:11.5px;color:var(--t2);line-height:1.8;margin-top:8px">
-        <div><b style="color:var(--t1)">PM2.5</b> — partikel debu/asap berukuran ≤2.5 mikron (sekitar 30× lebih halus dari rambut manusia). Paling berisiko karena bisa masuk jauh ke paru-paru &amp; aliran darah. Sumber umum: asap pembakaran, kendaraan, debu halus tambang.</div>
-        <div style="margin-top:8px"><b style="color:var(--t1)">PM10</b> — partikel debu berukuran ≤10 mikron. Lebih besar dari PM2.5, umumnya tersaring di saluran napas atas. Sumber umum: debu jalan &amp; permukaan tanah/tambang.</div>
-        <div style="margin-top:8px"><b style="color:var(--t1)">µg/m³ (mikrogram per meter kubik)</b> — satuan konsentrasi partikel di udara. Makin tinggi angkanya, makin pekat/banyak partikel di udara tersebut.</div>
-        <div style="margin-top:8px"><b style="color:var(--t1)">Kategori (Baik / Sedang / Tidak Sehat / dst.)</b> — versi sederhana dari ambang batas umum WHO/US-AQI untuk PM2.5 &amp; PM10, dipakai sebagai sinyal cepat di lapangan. Ini <b>bukan</b> perhitungan ISPU resmi KLHK dan tidak dimaksudkan sebagai acuan kepatuhan hukum.</div>
-        <div style="margin-top:8px;color:var(--t3);font-size:10px">Sumber data: Open-Meteo Air Quality API (model CAMS/Copernicus) — estimasi model per jam berbasis satelit &amp; reanalisis, bukan hasil sensor fisik yang dipasang di lokasi.</div>
-      </div>
-    </div>
-
-    <div style="font-size:9.5px;color:var(--t3);margin:4px 2px 24px">Sumber data: Open-Meteo Flood API (GloFAS, Copernicus Emergency Management Service) &amp; Open-Meteo Air Quality API. Sungai: OpenStreetMap (Overpass API), dicocokkan ke tiap pit dalam batas wilayah kerja IUPK (SHP internal: IUPK_Buffer.shp). Data model global, bukan pengukuran langsung di lapangan — gunakan sebagai sinyal dini pelengkap, bukan pengganti pengukuran in-situ.</div>
   </div>
 </div>
 
@@ -1802,7 +1616,6 @@ let clusterGroup = null;
 let showFavOnly = false;
 
 // Lingkungan: debit sungai (Flood API) + kualitas udara (Air Quality API)
-let envData = {flood:[], aq:[], updated:null};
 let envLoadState = 'idle'; // 'idle' | 'loading' | 'error' | 'loaded'
 let envLoadErrorMsg = '';
 
@@ -2040,112 +1853,6 @@ function findNearestStation(ll){
 }
 
 // ─────────────────────────────────────────────────────────────
-// REAL RIVER IDENTIFICATION (OpenStreetMap, within/near the IUPK working
-// area) — replaces the previous approach of silently trusting whichever
-// GloFAS grid cell happened to be nearest a station's coordinate (which,
-// for the rain gauge, isn't even meant to represent a river location).
-// We fetch actual named waterway geometry from OSM via Overpass, restricted
-// to the IUPK bounding box, then snap each PIT (never the rain gauge — see
-// RIVER_STATIONS above) to the nearest real river segment. The matched
-// river's own coordinate (not the pit's) is what should conceptually be
-// queried for discharge, since that's the point GloFAS's hydrography
-// network actually resolves to; we still query at the pit's coordinate
-// (Open-Meteo snaps to its own nearest river cell internally either way)
-// but now we can show the user, on a map, exactly which real river that
-// corresponds to instead of leaving it as an opaque model pick.
-// ─────────────────────────────────────────────────────────────
-let RIVERS = [];              // [{id,name,waterway,coords:[[lat,lon],...]}]
-let riversLoadState = 'idle'; // 'idle' | 'loading' | 'loaded' | 'error'
-let riversLoadError = '';
-const RIVER_MATCH = {};       // station name -> {river, distKm, lat, lng}
-
-// Point-to-segment distance in km using a small local equirectangular
-// projection centered on the query point — plenty accurate at the few-km
-// scale we're matching over, far cheaper than a proper geodesic solve.
-function distPointToSegmentKm(p, a, b){
-  const R = 6371;
-  const refLat = p[0]*Math.PI/180;
-  const toXY = (pt)=>[
-    (pt[1]-p[1]) * Math.PI/180 * R * Math.cos(refLat),
-    (pt[0]-p[0]) * Math.PI/180 * R,
-  ];
-  const A = toXY(a), B = toXY(b);
-  const ABx=B[0]-A[0], ABy=B[1]-A[1];
-  const lenSq = ABx*ABx+ABy*ABy;
-  let t = lenSq>1e-12 ? ((-A[0])*ABx+(-A[1])*ABy)/lenSq : 0;
-  t = Math.max(0, Math.min(1, t));
-  const cx = A[0]+ABx*t, cy = A[1]+ABy*t;
-  return { dist: Math.hypot(cx,cy), nearLat: a[0]+(b[0]-a[0])*t, nearLng: a[1]+(b[1]-a[1])*t };
-}
-
-async function loadNearbyRivers(){
-  if(riversLoadState==='loaded' || riversLoadState==='loading') return;
-  riversLoadState = 'loading';
-  riversLoadError = '';
-  try{
-    const [south,west,north,east] = IUPK_BOUNDARY.bbox;
-    // Small margin around the IUPK box so a river running just outside the
-    // boundary line but still clearly the "local" river isn't missed.
-    const m = 0.03;
-    const bbox = `${(south-m).toFixed(5)},${(west-m).toFixed(5)},${(north+m).toFixed(5)},${(east+m).toFixed(5)}`;
-    const query = `[out:json][timeout:25];(way["waterway"~"^(river|stream|canal)$"](${bbox}););out geom;`;
-    const url = 'https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query);
-    const r = await fetch(url);
-    if(!r.ok) throw new Error(`Overpass API error: ${r.status}`);
-    const data = await r.json();
-    RIVERS = (data.elements||[])
-      .filter(el=>el.type==='way' && el.geometry && el.geometry.length>1)
-      .map(el=>({
-        id: el.id,
-        name: (el.tags && el.tags.name) ? el.tags.name : null,
-        waterway: el.tags ? el.tags.waterway : null,
-        coords: el.geometry.map(g=>[g.lat, g.lon]),
-      }));
-    if(!RIVERS.length) throw new Error('Tidak ada data sungai OSM di area ini');
-    riversLoadState = 'loaded';
-    matchStationsToRivers();
-    if(typeof renderRiversOnEnvMap==='function') renderRiversOnEnvMap();
-    if(typeof buildFloodChartAndCards==='function' && envData && envData.flood && envData.flood.length) buildFloodChartAndCards();
-  }catch(e){
-    console.error('Gagal memuat sungai OSM:', e);
-    riversLoadState = 'error';
-    riversLoadError = e.message;
-    if(typeof renderRiversOnEnvMap==='function') renderRiversOnEnvMap();
-  }
-}
-
-function findNearestRiver(lat, lng){
-  if(!RIVERS.length) return null;
-  let best = null;
-  RIVERS.forEach(riv=>{
-    for(let i=0;i<riv.coords.length-1;i++){
-      const seg = distPointToSegmentKm([lat,lng], riv.coords[i], riv.coords[i+1]);
-      if(!best || seg.dist < best.distKm){
-        best = {river:riv, distKm:seg.dist, lat:seg.nearLat, lng:seg.nearLng};
-      }
-    }
-  });
-  return best;
-}
-
-function matchStationsToRivers(){
-  RIVER_STATIONS.forEach(st=>{
-    const m = findNearestRiver(st.lat, st.lng);
-    if(m) RIVER_MATCH[st.name] = m;
-  });
-}
-function riverShortName(stationName){
-  const m = RIVER_MATCH[stationName];
-  if(!m) return null;
-  return m.river.name || 'sungai tanpa nama';
-}
-function riverLabelFor(stationName){
-  const m = RIVER_MATCH[stationName];
-  if(!m) return null;
-  return (m.river.name || 'Sungai tanpa nama (OSM)') + ` (~${m.distKm.toFixed(2)} km dari pit)`;
-}
-
-// ─────────────────────────────────────────────────────────────
 // SIMPLE LINEAR PROJECTION (elevation trend forecasting)
 // ─────────────────────────────────────────────────────────────
 // Ordinary least-squares regression over (period index -> elevation) using
@@ -2352,19 +2059,7 @@ function computeContractorPumpEffectiveness(data){
 // related to how much rain its nearest station is forecast to receive?
 // This answers "do wetter areas tend to have faster-rising pits right
 // now?" rather than pretending to reconstruct history we don't have.
-function computeRainElevCrossCorrelation(data, stationForecast){
-  const pairs = [];
-  data.forEach(d=>{
-    if(!d._nearestStation || d._delta===null) return;
-    const mm = stationForecast[d._nearestStation.name];
-    if(mm===undefined) return;
-    pairs.push([mm, d._delta]);
-  });
-  if(pairs.length<5) return null;
-  const a = pairs.map(p=>p[0]), b = pairs.map(p=>p[1]);
-  const r = pearsonCorrelation(a,b);
-  return r===null?null:{r, n:pairs.length};
-}
+
 
 // ─────────────────────────────────────────────────────────────
 // WEEK-OVER-WEEK AREA/CONTRACTOR COMPARISON
@@ -2719,14 +2414,12 @@ function setLoadTxt(t){ document.getElementById('loadTxt').textContent = t; }
 function buildAll(){
   buildRibbon();
   buildDashboard();
-  buildInsights();
   buildMapMarkers();
   buildTable();
   buildAnalysis();
   populateFilters();
   buildTrendPanel();
   populateCompareSelects();
-  buildCorrelationCard();
   buildRainOutlook();
   updatePeriodInfo();
 }
@@ -2750,56 +2443,7 @@ function updatePeriodInfo(){
 // how many pits need attention, which are rising fastest, and a
 // one-line operational recommendation. This turns raw numbers into
 // something a manager can read in 10 seconds without opening the table.
-function buildInsights(){
-  const card = document.getElementById('insightCard');
-  const body = document.getElementById('insightBody');
-  if(!DATA.length){ card.style.display='none'; return; }
 
-  const overflow = DATA.filter(d=>d._sk==='overflow');
-  const rising = DATA.filter(d=>d._trend==='rising').sort((a,b)=>(b._delta||0)-(a._delta||0));
-  const missing = DATA.filter(d=>d._sk==='missing');
-  const withE = DATA.filter(d=>d._elev!==null).map(d=>d._elev);
-  const avgElev = withE.length ? (withE.reduce((a,v)=>a+v,0)/withE.length) : null;
-
-  const lines = [];
-  if(overflow.length){
-    const names = overflow.slice(0,3).map(d=>d['Pit']).join(', ');
-    lines.push(`🔴 <b>${overflow.length} pit dalam status Overflow</b>${overflow.length>3?` (termasuk ${names}, dan lainnya)`:` (${names})`} — perlu tindakan pompa/dewatering segera.`);
-  }else{
-    lines.push(`🟢 Tidak ada pit dalam status Overflow saat ini — kondisi terkendali.`);
-  }
-  if(rising.length){
-    const top = rising[0];
-    lines.push(`📈 Pit dengan kenaikan elevasi tercepat: <b>${top['Pit']}</b> (${top._delta>0?'+':''}${top._delta.toFixed(2)}m) — pantau lebih ketat pada periode berikutnya.`);
-  }
-  if(missing.length>0){
-    lines.push(`❓ ${missing.length} pit tidak memiliki data elevasi terbaru — verifikasi pengambilan data lapangan.`);
-  }
-  if(avgElev!==null){
-    lines.push(`📊 Rata-rata elevasi seluruh pit saat ini: <b>${avgElev.toFixed(1)} mdpl</b> dari ${withE.length} pit dengan data valid.`);
-  }
-  const pct = DATA.length ? Math.round((overflow.length/DATA.length)*100) : 0;
-  if(pct>=15){
-    // "Risiko sistemik" here means overflow bukan cuma masalah 1-2 pit yang bisa
-    // ditangani lokal oleh kontraktornya masing-masing — saat proporsinya sudah
-    // sebesar ini, kemungkinan besar ada penyebab bersama (hujan lebat merata,
-    // kapasitas pompa keseluruhan kurang, atau tunggakan dewatering) yang butuh
-    // koordinasi lintas area/kontraktor, bukan hanya tindakan per-pit.
-    lines.push(`⚠️ ${pct}% dari total pit berstatus overflow secara bersamaan — ini indikasi <b>risiko sistemik</b>: kemungkinan ada penyebab bersama (hujan merata, kapasitas pompa keseluruhan kurang) yang menyerang banyak area sekaligus, bukan sekadar masalah lokal 1-2 pit. Perlu koordinasi lintas kontraktor/area, bukan hanya penanganan per-pit.`);
-  }
-
-  // Forward-looking: pits projected to reach their area's empirical overflow
-  // threshold soon, based on current trend — this is the "what's coming next"
-  // view the raw current-status counts above don't give.
-  const soon = DATA.filter(d=>d._overflowEta && d._overflowEta.weeks<=4).sort((a,b)=>a._overflowEta.weeks-b._overflowEta.weeks);
-  if(soon.length){
-    const names = soon.slice(0,3).map(d=>`${d['Pit']} (~${d._overflowEta.weeks}mgg)`).join(', ');
-    lines.push(`🔮 <b>${soon.length} pit diproyeksikan mencapai ambang overflow dalam ≤4 minggu</b> jika tren saat ini berlanjut: ${names}${soon.length>3?', dan lainnya':''} — lihat tab Analisis untuk daftar lengkap.`);
-  }
-
-  body.innerHTML = lines.map(l=>`<div style="padding:4px 0;border-bottom:1px dashed rgba(var(--ln),.05)">${l}</div>`).join('');
-  card.style.display = '';
-}
 
 // ─────────────────────────────────────────────────────────────
 // RIBBON
@@ -3418,133 +3062,10 @@ function refreshRainGaugePopups(){
 // stations' today-codes — rain wins if ANY meaningful share of stations
 // show it, since that's operationally what matters (a shower in one
 // corner of the AOI is still worth flagging visually).
-let weatherFxEnabled = true;
-try{ weatherFxEnabled = localStorage.getItem('aquamin_weatherfx')!=='0'; }catch(e){}
-let weatherFxAnimId = null;
-let rainParticles = [];
-const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function isRainWeatherCode(c){
-  // WMO weather codes used by Open-Meteo: 51-67 drizzle/rain, 80-82 rain
-  // showers, 95-99 thunderstorm.
-  return (c>=51&&c<=67)||(c>=80&&c<=82)||(c>=95&&c<=99);
-}
-function getCurrentWeatherSummary(){
-  if(!rainData.stations || !rainData.stations.length) return null;
-  const codes = rainData.stations.map(s=>{
-    const c = s._split && s._split.wcode ? s._split.wcode.past.slice(-1)[0] : undefined;
-    return (c!==undefined && c!==null && !isNaN(c)) ? +c : null;
-  }).filter(c=>c!==null);
-  if(!codes.length) return null;
-  const rainCodes = codes.filter(isRainWeatherCode);
-  if(rainCodes.length){
-    const heavy = rainCodes.some(c=>(c>=65&&c<=67)||(c>=82&&c<=82)||(c>=95&&c<=99));
-    return {type:'rain', intensity:heavy?'heavy':'light', ratio:rainCodes.length/codes.length};
-  }
-  const cloudyCount = codes.filter(c=>[2,3].includes(c)).length;
-  if(cloudyCount >= codes.length/2) return {type:'cloudy'};
-  return {type:'clear'};
-}
-
-function resizeWeatherCanvas(){
-  const canvas = document.getElementById('weatherFxCanvas');
-  const wrap = document.getElementById('panel-map');
-  if(!canvas||!wrap) return;
-  canvas.width = wrap.clientWidth;
-  canvas.height = wrap.clientHeight;
-}
-function stopRainAnimation(){
-  if(weatherFxAnimId){ cancelAnimationFrame(weatherFxAnimId); weatherFxAnimId=null; }
-  const canvas = document.getElementById('weatherFxCanvas');
-  if(canvas){ const ctx=canvas.getContext('2d'); ctx && ctx.clearRect(0,0,canvas.width,canvas.height); }
-}
-function startRainAnimation(intensity){
-  const canvas = document.getElementById('weatherFxCanvas');
-  if(!canvas) return;
-  resizeWeatherCanvas();
-  const ctx = canvas.getContext('2d');
-  const count = intensity==='heavy' ? 140 : 60;
-  rainParticles = Array.from({length:count},()=>({
-    x:Math.random()*canvas.width,
-    y:Math.random()*canvas.height,
-    len:8+Math.random()*10,
-    speed:(intensity==='heavy'?9:5)+Math.random()*4,
-    drift:intensity==='heavy'?2.2:1.2,
-    opacity:.25+Math.random()*.35,
-  }));
-  function frame(){
-    if(activeTab!=='map' || !weatherFxEnabled){ weatherFxAnimId=null; return; }
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.strokeStyle = 'rgba(160,205,255,.7)';
-    ctx.lineCap = 'round';
-    rainParticles.forEach(p=>{
-      ctx.globalAlpha = p.opacity;
-      ctx.lineWidth = intensity==='heavy'?1.6:1.1;
-      ctx.beginPath();
-      ctx.moveTo(p.x,p.y);
-      ctx.lineTo(p.x+p.drift, p.y+p.len);
-      ctx.stroke();
-      p.x += p.drift; p.y += p.speed;
-      if(p.y > canvas.height){ p.y = -p.len; p.x = Math.random()*canvas.width; }
-      if(p.x > canvas.width){ p.x = 0; }
-    });
-    ctx.globalAlpha = 1;
-    weatherFxAnimId = requestAnimationFrame(frame);
-  }
-  weatherFxAnimId = requestAnimationFrame(frame);
-}
-function renderAmbientDOM(type){
-  const wrap = document.getElementById('panel-map');
-  if(!wrap) return;
-  wrap.querySelectorAll('.weather-fx-sun,.weather-fx-cloud').forEach(el=>el.remove());
-  if(!weatherFxEnabled) return;
-  if(type==='clear'){
-    const sun = document.createElement('div');
-    sun.className = 'weather-fx-sun';
-    wrap.appendChild(sun);
-  } else if(type==='cloudy'){
-    for(let i=0;i<3;i++){
-      const c = document.createElement('div');
-      c.className = 'weather-fx-cloud';
-      c.style.top = (6+i*13)+'%';
-      c.style.animationDuration = (38+i*14)+'s';
-      c.style.animationDelay = (-i*11)+'s';
-      wrap.appendChild(c);
-    }
-  }
-}
-const WEATHER_BADGE_META = {
-  rain:{icon:'🌧️',label:'Hujan'},
-  cloudy:{icon:'☁️',label:'Berawan'},
-  clear:{icon:'🌤️',label:'Cerah'},
-};
-function updateWeatherFx(){
-  const badge = document.getElementById('weatherBadge');
-  const btn = document.getElementById('weatherToggleBtn');
-  if(!badge) return;
-  const summary = getCurrentWeatherSummary();
-  stopRainAnimation();
-  document.querySelectorAll('#panel-map .weather-fx-sun,#panel-map .weather-fx-cloud').forEach(el=>el.remove());
-  if(!summary){ badge.style.display='none'; return; }
-  badge.style.display='';
-  const meta = WEATHER_BADGE_META[summary.type];
-  document.getElementById('weatherBadgeIcon').textContent = meta.icon;
-  document.getElementById('weatherBadgeLabel').textContent = summary.type==='rain' ? `Hujan (${Math.round(summary.ratio*100)}% area)` : meta.label;
-  btn.setAttribute('aria-pressed', weatherFxEnabled?'true':'false');
-  btn.title = weatherFxEnabled ? 'Efek cuaca aktif — klik untuk matikan' : 'Efek cuaca nonaktif — klik untuk nyalakan';
-  if(prefersReducedMotion || !weatherFxEnabled || activeTab!=='map') return;
-  if(summary.type==='rain') startRainAnimation(summary.intensity);
-  else renderAmbientDOM(summary.type);
-}
-function toggleWeatherFx(){
-  weatherFxEnabled = !weatherFxEnabled;
-  try{ localStorage.setItem('aquamin_weatherfx', weatherFxEnabled?'1':'0'); }catch(e){}
-  updateWeatherFx();
-}
-window.addEventListener('resize', ()=>{ if(activeTab==='map') resizeWeatherCanvas(); });
-document.addEventListener('visibilitychange', ()=>{
-  if(document.hidden) stopRainAnimation(); else updateWeatherFx();
-});
+// Animasi cuaca di peta dihapus (hanya hiasan, memberatkan HP).
+function resizeWeatherCanvas(){}
+function stopRainAnimation(){}
+function updateWeatherFx(){}
 
 // ─────────────────────────────────────────────────────────────
 // MAP FEATURE: RAIN GAUGE COVERAGE ZONES (Voronoi-style circles)
@@ -4202,78 +3723,7 @@ function buildAnalysis(){
     }
   });
 
-  // ── Distribusi Skor Risiko — pakai skor risiko komposit (0-100, area-agnostik)
-  // alih-alih elevasi mentah. Elevasi mentah antar area tidak sebanding karena
-  // tiap area punya elevasi dasar/pit floor yang berbeda secara alami; skor
-  // risiko sudah memperhitungkan jarak-ke-target, tren, dan curah hujan
-  // sehingga pit dari area manapun bisa dibandingkan setara.
-  const riskVals = DATA.filter(d=>d._risk).map(d=>d._risk.score);
-  const rBins=[0,0,0,0,0]; // 0-19, 20-39, 40-59, 60-79, 80-100
-  const rLabels=['0-19\nRendah','20-39\nSedang','40-59\nSedang-Tinggi','60-79\nTinggi','80-100\nKritis'];
-  riskVals.forEach(v=>{const b=Math.min(4,Math.floor(v/20));rBins[b]++;});
-  const rColors = ['#00E5C8','#3B9EFF','#FFB730','#FF7A4F','#FF4F4F'];
-  if(charts.elevDist) charts.elevDist.destroy();
-  charts.elevDist = new Chart(document.getElementById('chartElevDist'),{
-    type:'bar',
-    data:{labels:rLabels,datasets:[{
-      label:'Jumlah Pit',data:rBins,
-      backgroundColor:rColors.map(c=>c+'D9'),borderColor:rColors,borderWidth:1,
-      borderRadius:3,borderSkipped:false,
-      datalabels:{
-        display:(ctx)=> ctx.dataset.data[ctx.dataIndex]>0,
-        color:CT().ink, font:{size:11,weight:'700'}, anchor:'end', align:'top', offset:2,
-      },
-    }]},
-    options:{...baseCfg,plugins:{legend:{display:false}}}
-  });
-
-  // ── Rata-rata Skor Risiko per Kontraktor — ganti dari "rata-rata elevasi"
-  // (yang mencampur pit dari area dengan baseline elevasi berbeda-beda, jadi
-  // menyesatkan untuk menilai kontraktor mana yang berkinerja baik) ke skor
-  // risiko rata-rata: metrik yang sudah area-independent, sehingga kontraktor
-  // yang menangani area sulit tidak otomatis terlihat "buruk" hanya karena
-  // elevasi absolut area itu memang berbeda.
-  const cons = [...new Set(DATA.map(d=>(d['Kontraktor']||'?').trim()))].filter(Boolean).sort();
-  const conRisk = cons.map(c=>{const rs=DATA.filter(d=>(d['Kontraktor']||'').trim()===c&&d._risk).map(d=>d._risk.score);return rs.length?rs.reduce((a,v)=>a+v,0)/rs.length:null;});
-  if(charts.contractor) charts.contractor.destroy();
-  charts.contractor = new Chart(document.getElementById('chartContractor'),{
-    type:'bar',
-    data:{labels:cons,datasets:[{
-      label:'Rata-rata Skor Risiko',data:conRisk,
-      backgroundColor:conRisk.map(v=>v===null?'#3E547299':v>=50?'#FF4F4F99':v>=25?'#FFB73099':'#00E5C899'),
-      borderColor:conRisk.map(v=>v===null?'#3E5472':v>=50?'#FF4F4F':v>=25?'#FFB730':'#00E5C8'),
-      borderWidth:1,borderRadius:4,
-      datalabels:{
-        display:(ctx)=> ctx.dataset.data[ctx.dataIndex]!==null,
-        color:CT().ink, font:{size:10,weight:'700',family:"'JetBrains Mono',monospace"},
-        anchor:'end', align:'right', offset:6,
-        formatter:(v)=> v!==null ? Math.round(v)+'/100' : '',
-      },
-    }]},
-    options:{...baseCfg,indexAxis:'y',layout:{padding:{right:56}},scales:{...baseCfg.scales,x:{...baseCfg.scales.x,max:100}},plugins:{legend:{display:false}}}
-  });
-
-  // Gauge grid: posisi & warna kini konsisten, sama-sama berbasis skor risiko
-  // komposit (bukan posisi campur elevasi-mentah + warna status seperti
-  // sebelumnya), jadi "penuh gauge" = "lebih berisiko" secara literal.
-  const sorted = [...DATA].filter(d=>d._elev!==null&&d._risk).sort((a,b)=>b._risk.score-a._risk.score);
-  document.getElementById('gaugeGrid').innerHTML = sorted.map(d=>{
-    const pct = d._risk.score;
-    const col = d._risk.col;
-    const idx = DATA.indexOf(d);
-    return `<div class="gauge-card" onclick="showDetail(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail(${idx})}" aria-label="Lihat detail ${escapeHtml(d['Pit'])}, skor risiko ${pct} dari 100">
-      <div class="gauge-name" title="${escapeHtml(d['Pit'])}">${escapeHtml(d['Pit'])}</div>
-      <svg width="80" height="40" viewBox="0 0 80 40" aria-hidden="true" focusable="false">
-        <path d="M10 35 A30 30 0 0 1 70 35" stroke="#1E2D45" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <path d="M10 35 A30 30 0 0 1 70 35" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${Math.PI*30}" stroke-dashoffset="${Math.PI*30*(1-pct/100)}" style="transition:stroke-dashoffset .5s;filter:drop-shadow(0 0 4px ${col}66)"/>
-      </svg>
-      <div class="gauge-num" style="color:${col}">${pct}/100</div>
-      <div class="gauge-area">${escapeHtml((((d['Area']||d['Keterangan']||'').trim()||'—')).substring(0,14))}</div>
-    </div>`;
-  }).join('');
-
   buildWowTables();
-  buildPumpEffectivenessTable();
   buildOverflowProjection();
 
   forceReflow(document.querySelector('#panel-analysis .ana-scroll'));
@@ -4301,31 +3751,12 @@ function renderWowRows(rows, containerId, unit){
 }
 function buildWowTables(){
   renderWowRows(computeWowComparison(DATA,'area'), 'wowAreaTable', 'm');
-  renderWowRows(computeWowComparison(DATA,'contractor'), 'wowContractorTable', 'm');
 }
 
 // ─────────────────────────────────────────────────────────────
 // PUMP EFFECTIVENESS TABLE
 // ─────────────────────────────────────────────────────────────
-function buildPumpEffectivenessTable(){
-  const el = document.getElementById('pumpEffTable');
-  if(!el) return;
-  const entries = Object.entries(contractorPumpEffectiveness).sort((a,b)=>a[1].avgDeltaPerPump-b[1].avgDeltaPerPump);
-  if(!entries.length){
-    el.innerHTML = `<div class="wow-empty">Data "Jumlah Pompa Aktif" belum cukup terisi untuk menghitung efektivitas.</div>`;
-    return;
-  }
-  const maxAbs = Math.max(...entries.map(([,v])=>Math.abs(v.avgDeltaPerPump)),0.01);
-  el.innerHTML = entries.map(([name,v])=>{
-    const col = v.avgDeltaPerPump<=0?'var(--teal)':'var(--red)';
-    const pct = Math.min(100, Math.abs(v.avgDeltaPerPump)/maxAbs*100);
-    return `<div class="wow-row">
-      <div class="wow-name" title="${escapeHtml(name)}">${escapeHtml(name)} <span style="color:var(--t3);font-weight:400;font-size:9.5px">(rata ${v.avgPumps.toFixed(1)} pompa/pit, n=${v.n})</span></div>
-      <div class="wow-bar-track"><div class="wow-bar-fill" style="width:${pct}%;background:${col}"></div></div>
-      <div class="wow-val" style="color:${col}">${v.avgDeltaPerPump>0?'+':''}${v.avgDeltaPerPump.toFixed(3)}m</div>
-    </div>`;
-  }).join('');
-}
+
 
 // ─────────────────────────────────────────────────────────────
 // OVERFLOW PROJECTION — forward-looking, replaces the old per-week
@@ -5124,596 +4555,6 @@ function weatherCodeInfo(code){
   return {icon:'🌤️',label:'—'};
 }
 
-// ─────────────────────────────────────────────────────────────
-// LINGKUNGAN: DEBIT SUNGAI (Open-Meteo Flood API / GloFAS)
-//            + KUALITAS UDARA (Open-Meteo Air Quality API)
-// Debit sungai: HANYA titik pit (RIVER_STATIONS) — sengaja TIDAK memakai
-// koordinat rain gauge (lihat komentar di RIVER_STATIONS), karena rain
-// gauge tidak merepresentasikan lokasi sungai manapun. Sungai aktual yang
-// dianalisis diidentifikasi lewat data OpenStreetMap (loadNearbyRivers)
-// dan ditampilkan di peta, bukan cuma dipetakan dari grid model.
-// Kualitas udara: tetap memakai semua RAIN_STATIONS (pit + rain gauge)
-// sebagai titik pantau tetap, DITAMBAH peta interaktif (envAqMap) supaya
-// user bisa memilih titik manapun di dalam wilayah kerja.
-// ─────────────────────────────────────────────────────────────
-async function loadEnvironmental(isManualRefresh){
-  document.getElementById('envUpdated').textContent = 'Memuat...';
-  envLoadState = 'loading';
-  try{
-    loadNearbyRivers(); // fire-and-forget: river map/labels update themselves once this resolves
-    const [floodSettled, aqSettled] = await Promise.all([
-      Promise.allSettled(RIVER_STATIONS.map(async st=>{
-        const url = `https://flood-api.open-meteo.com/v1/flood?latitude=${st.lat}&longitude=${st.lng}&daily=river_discharge,river_discharge_mean,river_discharge_median,river_discharge_max,river_discharge_min,river_discharge_p25,river_discharge_p75&timezone=Asia%2FMakassar&past_days=7&forecast_days=14`;
-        const r = await fetch(url);
-        const data = await r.json();
-        if(!r.ok || data.error) throw new Error(`Flood API error untuk ${st.name}: ${data.reason || r.status}`);
-        if(!data.daily || !data.daily.time || !data.daily.time.length) throw new Error(`Flood API tidak mengembalikan data untuk ${st.name}`);
-        return {...st, daily:data.daily};
-      })),
-      Promise.allSettled(RAIN_STATIONS.map(async st=>{
-        const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${st.lat}&longitude=${st.lng}&hourly=pm2_5,pm10&timezone=Asia%2FMakassar&past_days=2&forecast_days=3`;
-        const r = await fetch(url);
-        const data = await r.json();
-        if(!r.ok || data.error) throw new Error(`Air Quality API error untuk ${st.name}: ${data.reason || r.status}`);
-        if(!data.hourly || !data.hourly.time || !data.hourly.time.length) throw new Error(`Air Quality API tidak mengembalikan data untuk ${st.name}`);
-        return {...st, hourly:data.hourly};
-      })),
-    ]);
-    const floodResults = floodSettled.filter(s=>s.status==='fulfilled').map(s=>s.value);
-    const aqResults = aqSettled.filter(s=>s.status==='fulfilled').map(s=>s.value);
-    const floodFailed = floodSettled.map((s,i)=>s.status==='rejected'?RIVER_STATIONS[i].name:null).filter(Boolean);
-    const aqFailed = aqSettled.map((s,i)=>s.status==='rejected'?RAIN_STATIONS[i].name:null).filter(Boolean);
-    if(!floodResults.length && !aqResults.length){
-      throw new Error(floodSettled[0]?.reason?.message || aqSettled[0]?.reason?.message || 'Semua stasiun gagal dimuat');
-    }
-    envData = {flood:floodResults, aq:aqResults, updated:new Date()};
-    envLoadState = 'loaded';
-    envLoadErrorMsg = '';
-    buildEnvironmentalPanel();
-    const failed = [...new Set([...floodFailed,...aqFailed])];
-    if(failed.length){
-      showToast(`⚠ Sebagian data lingkungan gagal dimuat untuk: ${failed.slice(0,3).join(', ')}${failed.length>3?', dll':''}`,'warn');
-    }else if(isManualRefresh){
-      showToast('✓ Data lingkungan diperbarui','ok');
-    }
-  }catch(e){
-    console.error('Environmental data error:',e);
-    envLoadState = 'error';
-    envLoadErrorMsg = e.message;
-    document.getElementById('envUpdated').textContent = 'Gagal memuat';
-    showToast('Gagal memuat data lingkungan: '+e.message,'err');
-  }
-}
-
-// Kategori indikatif PM2.5/PM10 (ambang umum WHO/US-AQI, disederhanakan)
-// — bukan perhitungan ISPU resmi KLHK, hanya untuk sinyal cepat di lapangan.
-function pm25Category(v){
-  if(v==null) return {label:'—',color:'var(--t3)'};
-  if(v<=15)  return {label:'Baik',color:'var(--green)'};
-  if(v<=35)  return {label:'Sedang',color:'var(--amber)'};
-  if(v<=55)  return {label:'Tidak Sehat (Sensitif)',color:'#FF8C42'};
-  if(v<=150) return {label:'Tidak Sehat',color:'var(--red)'};
-  return {label:'Sangat Tidak Sehat',color:'#B91C4C'};
-}
-function pm10Category(v){
-  if(v==null) return {label:'—',color:'var(--t3)'};
-  if(v<=50)  return {label:'Baik',color:'var(--green)'};
-  if(v<=100) return {label:'Sedang',color:'var(--amber)'};
-  if(v<=150) return {label:'Tidak Sehat (Sensitif)',color:'#FF8C42'};
-  if(v<=350) return {label:'Tidak Sehat',color:'var(--red)'};
-  return {label:'Sangat Tidak Sehat',color:'#B91C4C'};
-}
-
-// Shared "current value" readers — used by both the station-card grids and
-// the interactive map popups below, so a click on the map and a glance at
-// the cards always agree on which reading counts as "now".
-function dischargeInfoFor(stationName){
-  const st = envData.flood.find(s=>s.name===stationName);
-  if(!st) return null;
-  const d = st.daily;
-  const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-  const idx = d.time.indexOf(todayStr);
-  const i = idx>=0 ? idx : d.time.length-1;
-  return {
-    value: d.river_discharge[i],
-    isToday: idx>=0,
-    dateLabel: d.time[i],
-    mean:   d.river_discharge_mean   ? d.river_discharge_mean[i]   : null,
-    median: d.river_discharge_median ? d.river_discharge_median[i] : null,
-    min:    d.river_discharge_min    ? d.river_discharge_min[i]    : null,
-    max:    d.river_discharge_max    ? d.river_discharge_max[i]    : null,
-    p25:    d.river_discharge_p25    ? d.river_discharge_p25[i]    : null,
-    p75:    d.river_discharge_p75    ? d.river_discharge_p75[i]    : null,
-  };
-}
-// Classifies today's discharge against GloFAS's own 20-tahun climatology
-// (p25/p75) for that calendar day — a real, model-derived "is this normal
-// for the season" read, not a guess.
-function flowStatusFor(stationName){
-  const info = dischargeInfoFor(stationName);
-  if(!info || info.value==null || info.p25==null || info.p75==null) return null;
-  let label, color;
-  if(info.value < info.p25){ label='Di Bawah Normal'; color='var(--amber)'; }
-  else if(info.value > info.p75){ label='Di Atas Normal'; color='var(--red)'; }
-  else{ label='Normal'; color='var(--green)'; }
-  const pctOfMedian = (info.median!=null && info.median>0) ? Math.round((info.value/info.median)*100) : null;
-  return {...info, label, color, pctOfMedian};
-}
-// ─────────────────────────────────────────────────────────────
-// KEKERUHAN / TSS — PENTING: tidak ada API gratis & real-time untuk
-// turbidity atau TSS di titik sembarang (butuh sensor lapangan atau
-// pemrosesan citra satelit seperti indeks NDTI dari Sentinel-2, yang
-// perlu layanan berbayar/khusus, bukan panggilan fetch() sederhana).
-// Yang bisa kita berikan secara jujur adalah PROXY KUALITATIF dari dua
-// sinyal riil yang sudah kita punya: anomali debit (vs climatology
-// GloFAS) & curah hujan kumulatif 3 hari terakhir dari rain gauge
-// terdekat — keduanya adalah pendorong utama limpasan & sedimen
-// tersuspensi di lapangan. Ini BUKAN pengukuran, dan harus selalu
-// ditampilkan dengan label "estimasi/proxy", bukan sebagai angka pasti.
-// ─────────────────────────────────────────────────────────────
-function recentRainfallFor(stationName){
-  if(!rainData.stations || !rainData.stations.length) return null;
-  const rst = rainData.stations.find(s=>s.name===stationName);
-  if(!rst || !rst.daily || !rst.daily.precipitation_sum) return null;
-  const todayStr = rainData.todayStr || new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-  const idx = rst.daily.time.indexOf(todayStr);
-  const i = idx>=0 ? idx : rst.daily.time.length-1;
-  const start = Math.max(0, i-2);
-  const vals = rst.daily.precipitation_sum.slice(start, i+1).filter(v=>v!=null);
-  if(!vals.length) return null;
-  return vals.reduce((a,b)=>a+b, 0); // mm, kumulatif ~3 hari termasuk hari ini
-}
-function turbidityProxyFor(stationName){
-  const flow = flowStatusFor(stationName);
-  const rain3d = recentRainfallFor(stationName);
-  if(!flow && rain3d==null) return null;
-  const highRain = rain3d!=null && rain3d>=30;
-  const modRain  = rain3d!=null && rain3d>=10;
-  const highFlow = flow && flow.value!=null && flow.p75!=null && flow.value>flow.p75;
-  const lowFlow  = flow && flow.value!=null && flow.p25!=null && flow.value<flow.p25;
-  const rainTxt = rain3d!=null ? `~${rain3d.toFixed(0)} mm hujan/3 hari` : 'data hujan tak tersedia';
-  let level,label,color,desc;
-  if(highRain && highFlow){
-    level='high'; label='Berpotensi Keruh (Tinggi)'; color='var(--red)';
-    desc=`${rainTxt} + debit di atas normal musiman — limpasan permukaan tinggi biasanya membawa banyak sedimen tersuspensi.`;
-  }else if(highRain || highFlow){
-    level='medium'; label='Berpotensi Keruh (Sedang)'; color='var(--amber)';
-    desc=`${highRain?rainTxt:'Debit di atas normal musiman'} — waspadai peningkatan sedimen dibanding kondisi biasa.`;
-  }else if(lowFlow && !modRain){
-    level='low'; label='Berpotensi Jernih'; color='var(--green)';
-    desc=`Debit di bawah normal musiman & minim hujan (${rainTxt}) — dominan aliran dasar, sedimen tersuspensi biasanya rendah.`;
-  }else{
-    level='normal'; label='Normal'; color='var(--t2)';
-    desc=`Debit & curah hujan dalam rentang biasa (${rainTxt}).`;
-  }
-  return {level, label, color, desc, rain3d};
-}
-
-function aqNowValues(st){
-  if(!st || !st.hourly) return {pm25:null, pm10:null};
-  const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-  const nowIdx = st.hourly.time.findIndex(t=>t.startsWith(todayStr));
-  const pm25 = nowIdx>=0 ? st.hourly.pm2_5[nowIdx] : null;
-  const pm10 = nowIdx>=0 ? st.hourly.pm10[nowIdx] : null;
-  return {pm25, pm10};
-}
-
-function buildEnvironmentalPanel(){
-  const upd = document.getElementById('envUpdated');
-  if(upd) upd.textContent = envData.updated ? 'Diperbarui '+envData.updated.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WITA' : '';
-
-  buildEnvKpiRow();
-  buildFloodChartAndCards();
-  buildAqChartAndCards();
-}
-
-function buildEnvKpiRow(){
-  const row = document.getElementById('envKpiRow');
-  if(!row) return;
-  const kpis = [];
-
-  if(envData.flood.length){
-    const latest = envData.flood.map(st=>{
-      const idx = st.daily.time.length - st.daily.river_discharge.filter(v=>v==null).length - 1;
-      return st.daily.river_discharge[Math.max(0,idx)];
-    }).filter(v=>v!=null);
-    const avgDischarge = latest.length ? (latest.reduce((a,b)=>a+b,0)/latest.length) : null;
-    kpis.push(`<div class="rain-kpi"><div class="rain-kpi-n">${avgDischarge!=null?avgDischarge.toFixed(1):'—'}</div><div class="rain-kpi-l">Rata² Debit (m³/s)</div></div>`);
-  }
-  if(envData.aq.length){
-    const nowVals = envData.aq.map(st=>{
-      const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-      const nowIdx = st.hourly.time.findIndex(t=>t.startsWith(todayStr));
-      return nowIdx>=0 ? st.hourly.pm2_5[nowIdx] : null;
-    }).filter(v=>v!=null);
-    const maxPM25 = nowVals.length ? Math.max(...nowVals) : null;
-    const cat = pm25Category(maxPM25);
-    kpis.push(`<div class="rain-kpi"><div class="rain-kpi-n" style="color:${cat.color}">${maxPM25!=null?maxPM25.toFixed(0):'—'}</div><div class="rain-kpi-l">PM2.5 Tertinggi (µg/m³) — ${escapeHtml(cat.label)}</div></div>`);
-  }
-  kpis.push(`<div class="rain-kpi"><div class="rain-kpi-n">${RAIN_STATIONS.length}</div><div class="rain-kpi-l">Titik Dipantau</div></div>`);
-  row.innerHTML = kpis.join('');
-}
-
-function buildFloodChartAndCards(){
-  const cardEl = document.getElementById('envFloodInsightCard');
-  const bodyEl = document.getElementById('envFloodInsightBody');
-  const stationsEl = document.getElementById('envFloodStations');
-  if(!envData.flood.length){
-    if(stationsEl) stationsEl.innerHTML = `<div class="bmkg-empty">Data debit sungai belum tersedia${envLoadErrorMsg?': '+escapeHtml(envLoadErrorMsg):''}.</div>`;
-    if(cardEl) cardEl.style.display = 'none';
-    return;
-  }
-  const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-  const labels = envData.flood[0].daily.time;
-  const todayIdx = labels.indexOf(todayStr);
-
-  const colors = ['#3B9EFF','#00E5C8','#A78BFA','#FFB730','#34D399'];
-  const datasets = envData.flood.map((st,i)=>{
-    const riverName = riverShortName(st.name);
-    return {
-      label: riverName ? `${st.name} — ${riverName}` : st.name,
-      data: st.daily.river_discharge,
-      borderColor: colors[i%colors.length],
-      backgroundColor: 'transparent',
-      borderWidth: 2,
-      pointRadius: 0,
-      tension: .3,
-      segment:{ borderDash: ctx => (todayIdx>=0 && ctx.p1DataIndex>todayIdx) ? [5,4] : undefined },
-    };
-  });
-
-  if(charts.flood) charts.flood.destroy();
-  const ctxEl = document.getElementById('chartFlood');
-  if(ctxEl){
-    charts.flood = new Chart(ctxEl, {
-      type:'line',
-      data:{ labels: labels.map(d=>d.slice(5)), datasets },
-      options:{
-        responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{labels:{color:CT().leg,boxWidth:10,font:{size:10}}}, datalabels:{display:false} },
-        scales:{
-          x:{ ticks:{color:CT().tick,font:{size:9},maxRotation:0,autoSkip:true,maxTicksLimit:12}, grid:{color:CT().grid} },
-          y:{ ticks:{color:CT().tick,font:{size:9}}, grid:{color:CT().grid}, title:{display:true,text:'m³/s',color:CT().tick,font:{size:9}} },
-        },
-      },
-    });
-  }
-
-  // Insight: rata² 3 hari terakhir vs proyeksi 3 hari ke depan
-  if(cardEl && bodyEl){
-    const lines = [];
-    envData.flood.forEach(st=>{
-      if(todayIdx<0) return;
-      const past = st.daily.river_discharge.slice(Math.max(0,todayIdx-3), todayIdx).filter(v=>v!=null);
-      const future = st.daily.river_discharge.slice(todayIdx, todayIdx+3).filter(v=>v!=null);
-      if(!past.length || !future.length) return;
-      const avgPast = past.reduce((a,b)=>a+b,0)/past.length;
-      const avgFuture = future.reduce((a,b)=>a+b,0)/future.length;
-      const pctChange = avgPast>0 ? ((avgFuture-avgPast)/avgPast)*100 : 0;
-      if(pctChange>20){
-        lines.push(`🌊 <b>${escapeHtml(st.name)}</b>: debit sungai terdekat diproyeksikan <b style="color:var(--amber)">naik ${pctChange.toFixed(0)}%</b> dalam 3 hari ke depan (${avgPast.toFixed(1)} → ${avgFuture.toFixed(1)} m³/s) — waspadai potensi limpasan tambahan ke pit di sekitar area ini.`);
-      }else if(pctChange<-20){
-        lines.push(`📉 ${escapeHtml(st.name)}: debit diproyeksikan turun ${Math.abs(pctChange).toFixed(0)}% (${avgPast.toFixed(1)} → ${avgFuture.toFixed(1)} m³/s).`);
-      }
-    });
-    if(lines.length){
-      cardEl.style.display = '';
-      bodyEl.innerHTML = lines.map(l=>`<div style="margin-bottom:6px">${l}</div>`).join('');
-    }else{
-      cardEl.style.display = 'none';
-    }
-  }
-
-  // Station cards
-  if(stationsEl){
-    stationsEl.innerHTML = envData.flood.map(st=>{
-      const idx = todayIdx>=0 ? todayIdx : st.daily.time.length-1;
-      const val = st.daily.river_discharge[idx];
-      const riverLbl = riverLabelFor(st.name);
-      const riverSub = riverLbl ? `Sungai: <b style="color:var(--t2)">${escapeHtml(riverLbl)}</b>`
-        : riversLoadState==='error' ? `<span style="color:var(--red)">Gagal identifikasi sungai (OSM): ${escapeHtml(riversLoadError)}</span>`
-        : `Mengidentifikasi sungai terdekat (OSM)...`;
-      const flow = flowStatusFor(st.name);
-      const turb = turbidityProxyFor(st.name);
-      const flowBadge = flow ? `<span style="color:${flow.color};font-weight:700">${escapeHtml(flow.label)}</span>${flow.pctOfMedian!=null?` <span style="color:var(--t3)">(${flow.pctOfMedian}% median)</span>`:''}` : '';
-      const turbBadge = turb ? `<span style="color:${turb.color};font-weight:700">💧 ${escapeHtml(turb.label)}</span>` : '';
-      return `<div class="rain-station">
-        <div style="font-size:22px">🌊</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:12px;font-weight:700;color:var(--t1)">${escapeHtml(st.name)}</div>
-          <div style="font-size:9.5px;color:var(--t3)">${riverSub}</div>
-          <div style="font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--blue);margin-top:2px">${val!=null?val.toFixed(2):'—'} m³/s</div>
-          ${flowBadge?`<div style="font-size:9.5px;margin-top:3px">${flowBadge}</div>`:''}
-          ${turbBadge?`<div style="font-size:9.5px;margin-top:2px">${turbBadge}</div>`:''}
-        </div>
-      </div>`;
-    }).join('');
-  }
-}
-
-function buildAqChartAndCards(){
-  const stationsEl = document.getElementById('envAQStations');
-  if(!envData.aq.length){
-    if(stationsEl) stationsEl.innerHTML = `<div class="bmkg-empty">Data kualitas udara belum tersedia${envLoadErrorMsg?': '+escapeHtml(envLoadErrorMsg):''}.</div>`;
-    return;
-  }
-  const labels = envData.aq[0].hourly.time;
-  const nowStr = new Date().toISOString().slice(0,13); // yyyy-mm-ddThh, rough "now" marker (server tz agnostic)
-
-  const colors = ['#FFB730','#FF4F4F'];
-  // Show only the first station's PM2.5 + PM10 in detail on the main chart
-  // (multi-station × 2-pollutant would be too dense to read); per-station
-  // numbers are still all visible in the cards below.
-  const primary = envData.aq[0];
-  const datasets = [
-    { label:`PM2.5 — ${primary.name}`, data:primary.hourly.pm2_5, borderColor:colors[0], backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:.3 },
-    { label:`PM10 — ${primary.name}`, data:primary.hourly.pm10, borderColor:colors[1], backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:.3 },
-  ];
-
-  if(charts.aq) charts.aq.destroy();
-  const ctxEl = document.getElementById('chartAQ');
-  if(ctxEl){
-    charts.aq = new Chart(ctxEl, {
-      type:'line',
-      data:{ labels: labels.map(t=>t.slice(5,16).replace('T',' ')), datasets },
-      options:{
-        responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{labels:{color:CT().leg,boxWidth:10,font:{size:10}}}, datalabels:{display:false} },
-        scales:{
-          x:{ ticks:{color:CT().tick,font:{size:9},maxRotation:0,autoSkip:true,maxTicksLimit:10}, grid:{color:CT().grid} },
-          y:{ ticks:{color:CT().tick,font:{size:9}}, grid:{color:CT().grid}, title:{display:true,text:'µg/m³',color:CT().tick,font:{size:9}} },
-        },
-      },
-    });
-  }
-
-  if(stationsEl){
-    const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-    stationsEl.innerHTML = envData.aq.map(st=>{
-      const nowIdx = st.hourly.time.findIndex(t=>t.startsWith(todayStr));
-      const pm25 = nowIdx>=0 ? st.hourly.pm2_5[nowIdx] : null;
-      const pm10 = nowIdx>=0 ? st.hourly.pm10[nowIdx] : null;
-      const cat = pm25Category(pm25);
-      return `<div class="rain-station">
-        <div style="font-size:22px">💨</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:12px;font-weight:700;color:var(--t1)">${escapeHtml(st.name)}</div>
-          <div style="font-size:9.5px;color:var(--t3)">PM2.5: <b style="color:var(--t1)">${pm25!=null?pm25.toFixed(1):'—'}</b> · PM10: <b style="color:var(--t1)">${pm10!=null?pm10.toFixed(1):'—'}</b> µg/m³</div>
-          <div style="font-size:10.5px;font-weight:700;margin-top:2px;color:${cat.color}">${escapeHtml(cat.label)}</div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-}
-
-// ─────────────────────────────────────────────────────────────
-// LINGKUNGAN — PETA SUNGAI (real OSM rivers within the IUPK working area)
-// Shows the IUPK boundary, every fetched river segment (faint blue), and
-// for each pit: a highlighted (cyan) copy of its matched river plus a
-// dashed connector line from the pit to the nearest point on that river,
-// so it's visually obvious which real river is being analyzed instead of
-// just trusting an opaque model pick.
-// ─────────────────────────────────────────────────────────────
-let envRiverMap = null;
-let envRiverMapLayers = {rivers:[], stations:[]};
-
-function riverPopupHtml(st, m){
-  const info = dischargeInfoFor(st.name);
-  const flow = flowStatusFor(st.name);
-  const turb = turbidityProxyFor(st.name);
-  const riverName = m ? (m.river.name || 'Sungai tanpa nama (OSM)') : null;
-  const valueHtml = info && info.value!=null
-    ? `<div style="font-size:18px;font-weight:800;color:var(--blue);font-family:'JetBrains Mono',monospace;margin:4px 0">${info.value.toFixed(2)} m³/s</div>
-       <div style="font-size:10px;color:var(--t3)">${info.isToday?'Debit hari ini':'Data terakhir tersedia ('+escapeHtml(info.dateLabel)+')'}</div>`
-    : `<div style="font-size:11px;color:var(--t3);margin-top:4px">Data debit belum tersedia — coba Muat Ulang di panel Lingkungan.</div>`;
-  const flowHtml = flow
-    ? `<div style="font-size:11px;font-weight:700;margin-top:6px;color:${flow.color}">${escapeHtml(flow.label)}${flow.pctOfMedian!=null?` (${flow.pctOfMedian}% median musiman)`:''}</div>`
-    : '';
-  const turbHtml = turb
-    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(var(--ln),.08)">
-         <div style="font-size:10px;color:var(--t3)">💧 Estimasi Kekeruhan (proxy)</div>
-         <div style="font-size:11.5px;font-weight:700;color:${turb.color}">${escapeHtml(turb.label)}</div>
-         <div style="font-size:9.5px;color:var(--t3);margin-top:2px;line-height:1.4">${escapeHtml(turb.desc)}</div>
-       </div>`
-    : '';
-  return `<div style="min-width:210px">
-    <b style="color:var(--t1)">${escapeHtml(st.name)}</b><br>
-    ${riverName ? `Sungai: <b>${escapeHtml(riverName)}</b> ${m?`<span style="color:var(--t3)">(~${m.distKm.toFixed(2)} km)</span>`:''}` : '<span style="color:var(--t3)">Belum ada sungai yang cocok</span>'}
-    ${valueHtml}
-    ${flowHtml}
-    ${turbHtml}
-  </div>`;
-}
-
-function initEnvRiverMap(){
-  if(envRiverMap || !document.getElementById('envRiverMap')) return;
-  envRiverMap = L.map('envRiverMap',{zoomControl:true, attributionControl:false, renderer:L.canvas({padding:0.5})}).setView(IUPK_BOUNDARY.c, 11);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:18}).addTo(envRiverMap);
-  L.polygon(IUPK_BOUNDARY.ring,{color:'#FFB730',weight:2,fillColor:'#FFB730',fillOpacity:.04,dashArray:'4,4'})
-    .addTo(envRiverMap).bindTooltip(`${IUPK_BOUNDARY.name} · ${IUPK_BOUNDARY.areaHa.toLocaleString('id-ID')} ha`,{sticky:true});
-  envRiverMap.fitBounds(IUPK_BOUNDARY.ring, {padding:[16,16]});
-  renderRiversOnEnvMap();
-}
-
-function renderRiversOnEnvMap(){
-  if(!envRiverMap) return;
-  const statusEl = document.getElementById('envRiverMapStatus');
-  envRiverMapLayers.rivers.forEach(l=>envRiverMap.removeLayer(l));
-  envRiverMapLayers.rivers = [];
-  envRiverMapLayers.stations.forEach(l=>envRiverMap.removeLayer(l));
-  envRiverMapLayers.stations = [];
-
-  if(riversLoadState==='loading' || riversLoadState==='idle'){
-    if(statusEl) statusEl.textContent = 'Memuat data sungai dari OpenStreetMap (Overpass API)...';
-    return;
-  }
-  if(riversLoadState==='error'){
-    if(statusEl) statusEl.innerHTML = `<span style="color:var(--red)">⚠ Gagal memuat sungai dari OSM: ${escapeHtml(riversLoadError)}. <a href="#" onclick="event.preventDefault();riversLoadState='idle';loadNearbyRivers().then(renderRiversOnEnvMap);" style="color:var(--blue)">Coba lagi</a></span>`;
-    return;
-  }
-  // riversLoadState === 'loaded'
-  RIVERS.forEach(riv=>{
-    const line = L.polyline(riv.coords, {color:'#3B9EFF', weight:1.5, opacity:.4}).addTo(envRiverMap);
-    const label = riv.name || 'Sungai tanpa nama (OSM)';
-    line.bindTooltip(label, {sticky:true});
-    line.bindPopup(()=>{
-      const nearestStMatch = RIVER_STATIONS
-        .map(st=>({st, m:RIVER_MATCH[st.name]}))
-        .filter(x=>x.m && x.m.river.id===riv.id)[0];
-      if(nearestStMatch) return riverPopupHtml(nearestStMatch.st, nearestStMatch.m);
-      return `<b>${escapeHtml(label)}</b><br><span style="color:var(--t3);font-size:11px">Tidak ada pit yang dipantau langsung di ruas sungai ini — data debit hanya tersedia untuk sungai yang tersorot cyan (dicocokkan ke titik pit).</span>`;
-    });
-    line.on('mouseover', ()=>line.setStyle({weight:2.5, opacity:.7}));
-    line.on('mouseout', ()=>line.setStyle({weight:1.5, opacity:.4}));
-    envRiverMapLayers.rivers.push(line);
-  });
-  let namedCount = 0;
-  RIVER_STATIONS.forEach(st=>{
-    const m = RIVER_MATCH[st.name];
-    const marker = L.circleMarker([st.lat,st.lng],{radius:7,color:'#A78BFA',fillColor:'#A78BFA',fillOpacity:.95,weight:2}).addTo(envRiverMap);
-    marker.bindPopup(()=>riverPopupHtml(st, m));
-    marker.bindTooltip(st.name);
-    envRiverMapLayers.stations.push(marker);
-    if(m){
-      if(m.river.name) namedCount++;
-      const hl = L.polyline(m.river.coords, {color:'#00D4FF', weight:4, opacity:.9}).addTo(envRiverMap);
-      hl.bindPopup(()=>riverPopupHtml(st, m));
-      hl.on('mouseover', ()=>hl.setStyle({weight:6, opacity:1}));
-      hl.on('mouseout', ()=>hl.setStyle({weight:4, opacity:.9}));
-      envRiverMapLayers.rivers.push(hl);
-      const connector = L.polyline([[st.lat,st.lng],[m.lat,m.lng]], {color:'#00D4FF', weight:1.5, dashArray:'3,4', opacity:.85}).addTo(envRiverMap);
-      envRiverMapLayers.rivers.push(connector);
-    }
-  });
-  if(statusEl){
-    statusEl.textContent = `${RIVERS.length} ruas sungai dimuat dari OpenStreetMap di sekitar wilayah kerja · ${namedCount}/${RIVER_STATIONS.length} pit cocok ke sungai bernama (sisanya ke anak sungai tanpa nama di OSM, tetap ditandai di peta).`;
-  }
-}
-
-// ─────────────────────────────────────────────────────────────
-// LINGKUNGAN — PETA PILIH LOKASI KUALITAS UDARA
-// Klik titik pantau tetap (pit/rain gauge, sudah punya data) untuk
-// menampilkannya di chart utama, ATAU klik area kosong mana pun di
-// dalam batas IUPK untuk mengambil estimasi PM2.5/PM10 baru tepat di
-// titik itu (Open-Meteo Air Quality API menerima lat/lon bebas).
-// ─────────────────────────────────────────────────────────────
-let envAqMap = null;
-let envAqMapLayers = {stations:[], picked:null};
-
-function initEnvAqMap(){
-  if(envAqMap || !document.getElementById('envAqMap')) return;
-  envAqMap = L.map('envAqMap',{zoomControl:true, attributionControl:false, renderer:L.canvas({padding:0.5})}).setView(IUPK_BOUNDARY.c, 11);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:18}).addTo(envAqMap);
-  L.polygon(IUPK_BOUNDARY.ring,{color:'#FFB730',weight:2,fillColor:'#FFB730',fillOpacity:.04,dashArray:'4,4'})
-    .addTo(envAqMap).bindTooltip(`${IUPK_BOUNDARY.name} — klik di dalam garis ini untuk memilih lokasi`,{sticky:true});
-  envAqMap.fitBounds(IUPK_BOUNDARY.ring, {padding:[16,16]});
-  RAIN_STATIONS.forEach(st=>{
-    const isPit = st.type==='pit';
-    const marker = L.circleMarker([st.lat,st.lng],{radius:7,color:isPit?'#A78BFA':'#34D399',fillColor:isPit?'#A78BFA':'#34D399',fillOpacity:.9,weight:2}).addTo(envAqMap);
-    marker.bindTooltip(`${st.name} (klik untuk lihat)`);
-    marker.bindPopup(()=>aqPopupHtml(st.name, st));
-    marker.on('click', ()=>selectAqStation(st));
-    envAqMapLayers.stations.push(marker);
-  });
-  envAqMap.on('click', (e)=>{
-    if(!isPointInIUPK(e.latlng.lat, e.latlng.lng)){
-      showToast('Klik di dalam batas wilayah kerja (garis kuning putus-putus)','warn');
-      return;
-    }
-    pickCustomAqPoint(e.latlng.lat, e.latlng.lng);
-  });
-}
-
-// Live PM2.5/PM10 + kategori popup content for a station already present
-// in envData.aq (by name). Pass a fallback label for points not yet loaded.
-function aqPopupHtml(name, fallbackMeta){
-  const st = envData.aq.find(s=>s.name===name || (fallbackMeta && s.lat===fallbackMeta.lat && s.lng===fallbackMeta.lng));
-  if(!st){
-    return `<div style="min-width:170px"><b style="color:var(--t1)">${escapeHtml(name)}</b><br><span style="font-size:11px;color:var(--t3)">Memuat data kualitas udara...</span></div>`;
-  }
-  const {pm25, pm10} = aqNowValues(st);
-  const cat = pm25Category(pm25);
-  return `<div style="min-width:190px">
-    <b style="color:var(--t1)">${escapeHtml(st.name)}</b>
-    <div style="font-size:11px;color:var(--t3);margin-top:4px">PM2.5: <b style="color:var(--t1)">${pm25!=null?pm25.toFixed(1):'—'}</b> µg/m³ · PM10: <b style="color:var(--t1)">${pm10!=null?pm10.toFixed(1):'—'}</b> µg/m³</div>
-    <div style="font-size:12px;font-weight:700;margin-top:4px;color:${cat.color}">${escapeHtml(cat.label)}</div>
-  </div>`;
-}
-
-function selectAqStation(st){
-  const idx = envData.aq.findIndex(s=>s.name===st.name);
-  const statusEl = document.getElementById('envAqMapStatus');
-  if(idx<0){
-    if(statusEl) statusEl.innerHTML = `<span style="color:var(--amber)">Data untuk ${escapeHtml(st.name)} belum tersedia — coba Muat Ulang.</span>`;
-    return;
-  }
-  // Move to front so buildAqChartAndCards' "primary station" logic uses it for the main chart.
-  const [sel] = envData.aq.splice(idx,1);
-  envData.aq = envData.aq.filter(s=>!s.custom); // drop any leftover custom-point pick
-  envData.aq.unshift(sel);
-  buildAqChartAndCards();
-  if(envAqMapLayers.picked){ envAqMap.removeLayer(envAqMapLayers.picked); envAqMapLayers.picked=null; }
-  if(statusEl) statusEl.innerHTML = `Menampilkan: <b>${escapeHtml(st.name)}</b> (titik pantau tetap)`;
-  showToast(`✓ Menampilkan kualitas udara: ${st.name}`,'ok');
-}
-
-async function pickCustomAqPoint(lat,lng){
-  const statusEl = document.getElementById('envAqMapStatus');
-  if(statusEl) statusEl.textContent = `Mengambil data kualitas udara untuk (${lat.toFixed(4)}, ${lng.toFixed(4)})...`;
-  if(envAqMapLayers.picked) envAqMap.removeLayer(envAqMapLayers.picked);
-  const pointName = `Titik pilihan (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-  envAqMapLayers.picked = L.circleMarker([lat,lng],{radius:8,color:'#00D4FF',fillColor:'#00D4FF',fillOpacity:.9,weight:2}).addTo(envAqMap);
-  envAqMapLayers.picked.bindPopup(`<div style="min-width:170px"><b style="color:var(--t1)">Titik pilihan</b><br><span style="font-size:11px;color:var(--t3)">Memuat data kualitas udara...</span></div>`).openPopup();
-  try{
-    const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&hourly=pm2_5,pm10&timezone=Asia%2FMakassar&past_days=2&forecast_days=3`;
-    const r = await fetch(url);
-    const data = await r.json();
-    if(!r.ok || data.error || !data.hourly || !data.hourly.time || !data.hourly.time.length) throw new Error(data.reason || `HTTP ${r.status}`);
-    const custom = {name:pointName, lat, lng, hourly:data.hourly, custom:true};
-    envData.aq = [custom, ...envData.aq.filter(s=>!s.custom)];
-    buildAqChartAndCards();
-    envAqMapLayers.picked.setPopupContent(aqPopupHtml(pointName)).openPopup();
-    if(statusEl) statusEl.innerHTML = `Menampilkan titik pilihan: <b>(${lat.toFixed(4)}, ${lng.toFixed(4)})</b>`;
-    showToast('✓ Data kualitas udara titik terpilih dimuat','ok');
-  }catch(e){
-    console.error('Custom AQ point error:', e);
-    envAqMapLayers.picked.setPopupContent(`<div style="min-width:170px"><b style="color:var(--red)">Gagal memuat data</b><br><span style="font-size:11px;color:var(--t3)">${escapeHtml(e.message)}</span></div>`);
-    if(statusEl) statusEl.innerHTML = `<span style="color:var(--red)">Gagal memuat data titik ini: ${escapeHtml(e.message)}</span>`;
-    showToast('Gagal memuat data kualitas udara titik ini: '+e.message,'err');
-  }
-}
-
-
-// UTM→WGS84) dengan model elevasi Open-Meteo (DEM 90m), untuk
-// menangkap kesalahan input koordinat/elevasi lebih awal.
-// ─────────────────────────────────────────────────────────────
-async function verifyStationElevations(){
-  const resultEl = document.getElementById('elevVerifyResult');
-  if(!resultEl) return;
-  resultEl.innerHTML = `<div style="font-size:11px;color:var(--t3)">Memeriksa elevasi via Open-Meteo...</div>`;
-  try{
-    const lats = RAIN_STATIONS.map(s=>s.lat).join(',');
-    const lngs = RAIN_STATIONS.map(s=>s.lng).join(',');
-    const url = `https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lngs}`;
-    const r = await fetch(url);
-    const data = await r.json();
-    if(!r.ok || !data.elevation) throw new Error('Respons tidak valid dari Open-Meteo Elevation API');
-    const rows = RAIN_STATIONS.map((st,i)=>{
-      const modelElev = data.elevation[i];
-      const diff = modelElev - st.elev;
-      const flag = Math.abs(diff) > 15 ? 'var(--red)' : Math.abs(diff) > 5 ? 'var(--amber)' : 'var(--green)';
-      return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(var(--ln),.04);font-size:11px">
-        <span style="color:var(--t2)">${escapeHtml(st.name)}</span>
-        <span style="font-family:'JetBrains Mono',monospace;color:${flag}">manual ${st.elev.toFixed(1)}m · DEM ${modelElev.toFixed(1)}m · Δ${diff>0?'+':''}${diff.toFixed(1)}m</span>
-      </div>`;
-    }).join('');
-    resultEl.innerHTML = `<div style="margin-top:8px">${rows}</div><div style="font-size:9px;color:var(--t3);margin-top:6px">DEM Open-Meteo resolusi ~90m — selisih kecil (±5m) wajar karena perbedaan resolusi model vs pengukuran lapangan. Selisih besar (&gt;15m, merah) sebaiknya dicek ulang koordinat/konversi UTM-nya.</div>`;
-  }catch(e){
-    console.error('Elevation verify error:',e);
-    resultEl.innerHTML = `<div style="font-size:11px;color:var(--red)">⚠ Gagal memeriksa elevasi: ${escapeHtml(e.message)}</div>`;
-  }
-}
-
 // Simple flood/overflow-risk heuristic combining forecast rainfall
 // intensity with how many pits are already in a fragile state (overflow
 // or lumpur). This is intentionally transparent (no black-box model) so
@@ -5823,7 +4664,6 @@ function buildRainfallPanel(){
     insightEl.innerHTML = rows.map((r,i)=> i===0? r : `<div style="padding:4px 0;border-bottom:1px dashed rgba(var(--ln),.05)">${r}</div>`).join('');
     insightCard.style.display = '';
   }
-  buildRainElevCorrelationStat();
 
   const allTimes = split[0]?.daily?.time||[];
   const todayIdx = allTimes.indexOf(todayStr);
@@ -5921,8 +4761,6 @@ function buildRainfallPanel(){
 
   forceReflow(document.querySelector('#panel-rainfall .rain-scroll'));
   recomputeDerivedRisk(); // refine composite risk scores now real rainfall forecast is available
-  buildCorrelationCard();
-  buildRainElevCorrelationStat();
   buildRainOutlook();
   refreshRainGaugePopups();
   // Risk scores / anomaly flags / pump-effectiveness just changed — refresh
@@ -6051,58 +4889,9 @@ function buildRainOutlook(){
     }).join('') + `</div>`;
 }
 
-function buildRainElevCorrelationStat(){
-  const el = document.getElementById('rainElevCorrStat');
-  if(!el) return;
-  if(!DATA.length || !rainData.stations){ el.innerHTML=''; return; }
-  const stationForecast = getStationForecastMap();
-  const result = computeRainElevCrossCorrelation(DATA, stationForecast);
-  if(!result){ el.innerHTML = '<div style="font-size:11px;color:var(--t3)">Data belum cukup untuk menghitung korelasi.</div>'; return; }
-  const strength = Math.abs(result.r)>0.5?'Kuat':Math.abs(result.r)>0.25?'Sedang':'Lemah';
-  const direction = result.r>0.05?'positif (pit dekat stasiun basah cenderung naik lebih cepat)':result.r<-0.05?'negatif (tidak seperti dugaan — pit dekat stasiun basah justru cenderung turun)':'nyaris tidak ada korelasi terlihat';
-  el.innerHTML = `<div style="background:var(--bg3);border-radius:var(--r);padding:10px 12px;font-size:11.5px;color:var(--t2);line-height:1.6">
-    <b style="color:var(--t1)">Korelasi lintas-pit (cross-sectional):</b> r = <b style="color:${Math.abs(result.r)>0.25?'var(--purple)':'var(--t3)'}">${result.r.toFixed(2)}</b> (${strength}, n=${result.n} pit) — ${direction}.
-    <div style="font-size:9.5px;color:var(--t3);margin-top:4px">ℹ️ Ini membandingkan seluruh pit pada satu titik waktu (bukan riwayat per-pit), karena data prakiraan hujan hanya tersedia untuk ~7 hari — jadi ini menjawab "apakah pit di dekat area lebih basah cenderung naik lebih cepat saat ini", bukan riwayat sebab-akibat jangka panjang.</div>
-  </div>`;
-}
 
-function buildCorrelationCard(){
-  const card = document.getElementById('correlationCard');
-  const body = document.getElementById('correlationBody');
-  if(!card||!body) return;
-  if(!DATA.length || !rainData.stations){
-    card.style.display='none';
-    return;
-  }
-  const stationForecast = getStationForecastMap();
-  const maxStationForecast = Math.max(...Object.values(stationForecast),1);
 
-  const candidates = DATA.filter(d=>d._nearestStation && d._elev!==null).map(d=>{
-    const stationMm = stationForecast[d._nearestStation.name]||0;
-    const wetnessScore = stationMm/maxStationForecast; // 0..1
-    const trendScore = d._trend==='rising'?1:d._trend==='stable'?0.4:0;
-    const alreadyFragile = (d._sk==='overflow'||d._sk==='lumpur')?1:0;
-    const score = wetnessScore*0.5 + trendScore*0.3 + alreadyFragile*0.2;
-    return {d, stationMm, score};
-  }).sort((a,b)=>b.score-a.score).slice(0,6);
 
-  if(!candidates.length){
-    card.style.display='none';
-    return;
-  }
-  card.style.display='';
-  body.innerHTML = candidates.map(({d,stationMm,score})=>{
-    const idx = DATA.indexOf(d);
-    const level = score>0.6?{lbl:'Tinggi',col:'var(--red)'}:score>0.35?{lbl:'Sedang',col:'var(--amber)'}:{lbl:'Rendah',col:'var(--teal)'};
-    return `<div class="risk-item" onclick="showDetail(${idx})" style="cursor:pointer">
-      <span class="ri-badge" style="background:${level.col}22;color:${level.col}">${level.lbl}</span>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:12px;font-weight:700">${escapeHtml(d['Pit'])}</div>
-        <div style="font-size:10px;color:var(--t3)">Stasiun terdekat: ${escapeHtml(d._nearestStation.name)} (${d._nearestStation.distKm.toFixed(1)}km) · Prakiraan 7hr: ${stationMm.toFixed(0)}mm · Tren: ${d._trend==='rising'?'▲ Naik':d._trend==='falling'?'▼ Turun':'→ Stabil'}</div>
-      </div>
-    </div>`;
-  }).join('');
-}
 
 // ─────────────────────────────────────────────────────────────
 // TABS
@@ -6123,7 +4912,7 @@ if('IntersectionObserver' in window){
   });
 }
 
-const TAB_NAMES = ['dashboard','trend','map','table','analysis','rainfall','bmkg','environment'];
+const TAB_NAMES = ['dashboard','trend','map','table','analysis','rainfall','bmkg'];
 // Arrow-key navigation for the tablist, per the standard ARIA tabs pattern
 // (Left/Right move focus + activate; Home/End jump to the ends).
 function tabKeydown(e, name){
@@ -6218,16 +5007,6 @@ function goTab(name){
   if(name==='analysis'&&DATA.length){
     setTimeout(buildAnalysis,30);
   }
-  if(name==='environment'){
-    if(!envData.flood.length && !envData.aq.length) loadEnvironmental();
-    else setTimeout(buildEnvironmentalPanel,30); // rebuild: same 0×0-canvas-while-hidden issue as the rain/analysis tabs
-    setTimeout(()=>{
-      initEnvRiverMap();
-      initEnvAqMap();
-      if(envRiverMap) envRiverMap.invalidateSize();
-      if(envAqMap) envAqMap.invalidateSize();
-    },80);
-  }
 }
 
 function resizeAllCharts(){
@@ -6245,12 +5024,8 @@ function resizeRainCharts(){
 const CHART_REGISTRY = {
   weekly:      ()=>({chart:charts.weekly,      title:'Analisis per Minggu',                    sub:'Rata-rata elevasi dan jumlah pit overflow tiap periode'}),
   areaStatus:  ()=>({chart:charts.areaStatus,  title:'Komposisi Status per Area (%)',          sub:'Proporsi status dalam area itu sendiri, bukan jumlah mentah antar area'}),
-  elevDist:    ()=>({chart:charts.elevDist,    title:'Distribusi Skor Risiko',                 sub:'Jumlah pit per tingkat skor risiko (0-100)'}),
-  contractor:  ()=>({chart:charts.contractor,  title:'Rata-rata Skor Risiko per Kontraktor',   sub:'Skor risiko komposit (0-100), area-independent'}),
   rain:        ()=>({chart:charts.rain,        title:'Curah Hujan — Histori & Prakiraan',      sub:'Garis solid = tercatat, garis putus-putus = prakiraan'}),
   trendMain:   ()=>({chart:charts.trendMain,   title:'Tren Level Air — Riwayat Pengukuran',    sub:'Seluruh pit, data periode lengkap'}),
-  flood:       ()=>({chart:charts.flood,       title:'Debit Sungai Terdekat — Histori & Proyeksi', sub:'GloFAS (Global Flood Awareness System), resolusi ±5 km'}),
-  aq:          ()=>({chart:charts.aq,          title:'Kualitas Udara — PM2.5 & PM10',          sub:'48 jam terakhir + prakiraan, kategori indikatif'}),
 };
 
 let chartModalInstance = null;
