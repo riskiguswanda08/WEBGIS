@@ -189,24 +189,6 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 #mapSearchBox{flex-shrink:0}
 .map-search-input{width:150px}
 
-/* ── Ambient weather overlay: rain particles / sun glow / drifting clouds ── */
-#weatherFxCanvas{position:absolute;inset:0;z-index:550;pointer-events:none}
-.weather-fx-sun{position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,200,80,.35) 0%,rgba(255,200,80,.12) 40%,transparent 70%);
-  z-index:410;pointer-events:none;animation:sunPulse 5s ease-in-out infinite}
-@keyframes sunPulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
-.weather-fx-cloud{position:absolute;top:8%;width:140px;height:46px;z-index:410;pointer-events:none;opacity:.5;
-  background:radial-gradient(ellipse at 30% 60%,rgba(230,238,250,.55) 0%,transparent 65%),
-             radial-gradient(ellipse at 60% 40%,rgba(230,238,250,.45) 0%,transparent 65%),
-             radial-gradient(ellipse at 80% 65%,rgba(230,238,250,.4) 0%,transparent 65%);
-  filter:blur(2px);animation:cloudDrift linear infinite}
-@keyframes cloudDrift{from{transform:translateX(-160px)}to{transform:translateX(calc(100% + 160px))}}
-.weather-badge{position:absolute;bottom:10px;left:10px;z-index:900;display:flex;align-items:center;gap:6px}
-.weather-badge .map-fab{position:static}
-@media(prefers-reduced-motion:reduce){
-  #weatherFxCanvas,.weather-fx-sun,.weather-fx-cloud{display:none!important}
-}
-
 /* ── TIME-TRAVEL TIMELINE (animated elevation-over-time map mode) ── */
 .map-timeline{position:absolute;bottom:10px;left:10px;right:10px;z-index:900;background:rgba(var(--pn0),.92);border:1px solid rgba(59,158,255,.25);border-radius:var(--r);padding:9px 13px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(12px)}
 .map-timeline-play{background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -846,6 +828,94 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 
 @media(prefers-reduced-motion:reduce){.more-box{animation:none}#tourHole{transition:none}}
 </style>
+<style id="aquamin-v2">
+/* ═══ AQUAMIN v2 — Lokasi, peta informatif, perubahan antar periode ═══ */
+
+/* Tab Lokasi */
+.site-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px max(32px,calc(32px + env(safe-area-inset-bottom)));display:flex;flex-direction:column;gap:16px;min-height:0}
+.site-scroll>*{flex-shrink:0}
+.site-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.site-pick input[type=search]{flex:1 1 220px;min-width:0;min-height:44px;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(var(--ln),.14);background:var(--bg2);color:var(--t1);font-family:inherit}
+.site-pick input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.site-empty{padding:40px 16px;text-align:center;color:var(--t3);font-size:14px;line-height:1.6}
+.site-empty b{display:block;font-size:17px;color:var(--t1);margin-bottom:6px}
+.near-list,.fav-row{display:flex;flex-wrap:wrap;gap:6px}
+.near-it{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--bg2);border:1px solid rgba(var(--ln),.1);font:600 13px 'Inter',sans-serif;color:var(--t1);cursor:pointer}
+.near-it:hover{border-color:var(--blue)}
+.near-it small{color:var(--t3);font-weight:500}
+.near-it i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+.site-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.site-name{font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
+.site-meta{font-size:13px;color:var(--t3);margin-top:3px}
+.site-elev{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px}
+.site-elev b{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.site-elev span{font-size:15px;color:var(--t2)}
+.site-chg{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.site-when{font-size:13px;color:var(--t2);margin-top:8px}
+.stale-warn{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--amber-glow);color:var(--amber);font-size:13px;font-weight:600;line-height:1.45}
+.site-acts{display:flex;flex-direction:column;gap:6px}
+.site-acts .hbtn{justify-content:flex-start}
+@media(max-width:700px){.site-hero{grid-template-columns:minmax(0,1fr)}.site-acts{flex-direction:row;flex-wrap:wrap}.site-elev b{font-size:38px}}
+.thr-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.thr{background:var(--bg2);border:1px solid rgba(var(--ln),.08);box-shadow:var(--card-shadow);border-radius:14px;padding:10px 12px}
+.thr span{display:block;font-size:12px;color:var(--t3)}
+.thr b{font-size:16px;font-variant-numeric:tabular-nums}
+.rng{display:flex;gap:6px;flex-wrap:wrap}
+.rng button{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(var(--ln),.12);background:var(--bg2);color:var(--t2);font:600 13px 'Inter',sans-serif;cursor:pointer}
+.rng button[aria-pressed=true]{background:var(--accent-soft);color:var(--blue);border-color:transparent}
+.site-chart{position:relative;height:clamp(240px,42vh,400px)}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{background:var(--bg3);border-radius:12px;padding:10px 12px}
+.stat span{display:block;font-size:12px;color:var(--t3)}
+.stat b{font-size:17px;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:11.5px;color:var(--t3);margin-top:1px}
+.hist-wrap{overflow-x:auto;border-radius:12px;border:1px solid rgba(var(--ln),.08)}
+.hist{width:100%;min-width:0;border-collapse:collapse;font-size:13.5px}
+.hist th{position:static;background:var(--bg3);text-align:left;font-size:12px;color:var(--t3);font-weight:600;padding:9px 12px;cursor:default;text-transform:none;letter-spacing:0}
+.hist td{padding:9px 12px;border-top:1px solid rgba(var(--ln),.06);color:var(--t1);font-variant-numeric:tabular-nums}
+.hist tr{cursor:default}
+.hist td.up{color:var(--red);font-weight:700}.hist td.dn{color:var(--teal);font-weight:700}.hist td.eq{color:var(--t3)}
+.hist td.note{color:var(--t2);white-space:normal;min-width:140px}
+
+/* Data basi */
+.stale-dot{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--amber-glow);color:var(--amber);font-size:10.5px;font-weight:700;margin-left:6px;white-space:nowrap}
+
+/* Peta: label elevasi di marker */
+.pm-wrap{position:relative}
+.pm-l{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);white-space:nowrap;font:700 11px/1 'Inter',sans-serif;padding:3px 6px;border-radius:6px;background:rgba(var(--pn),.92);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none;display:none}
+.pm-l .u{color:#E5484D}.pm-l .d{color:#12A594}
+.show-labels .pm-l{display:block}
+.leaflet-tooltip.pm-tip{background:rgba(var(--pn),.97);color:var(--t1);border:1px solid rgba(var(--ln),.1);border-radius:12px;box-shadow:var(--shadow);padding:8px 10px}
+.leaflet-tooltip.pm-tip::before{display:none}
+.pm-hint{font-size:11px;color:var(--t3);margin-top:5px}
+
+/* Perubahan antar periode */
+.pc-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.pc-ctl label{font-size:12.5px;color:var(--t3)}
+.pc-ctl select,.pc-ctl input{min-height:38px}
+.pc-sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pc-sum span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--bg3);color:var(--t2)}
+.pc-tbl td.up{color:var(--red);font-weight:700}.pc-tbl td.dn{color:var(--teal);font-weight:700}
+.pc-tbl tr{cursor:pointer}
+
+/* Cuaca: sakelar BMKG / histori hujan */
+.wx-switch{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--bg3);align-self:flex-start}
+.wx-switch button{border:0;border-radius:999px;padding:8px 14px;background:none;color:var(--t2);font:600 13px 'Inter',sans-serif;cursor:pointer;min-height:36px}
+.wx-switch button[aria-pressed=true]{background:var(--bg2);color:var(--blue);box-shadow:var(--card-shadow)}
+.tab[data-hidden]{display:none!important}
+
+/* Hero: pencarian & lokasi saya */
+.hero-search{display:flex;gap:8px}
+.hero-search input{flex:1;min-width:0;min-height:44px;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(var(--ln),.14);background:var(--bg3);color:var(--t1);font-family:inherit}
+.hero-search input:focus{outline:2px solid var(--blue);outline-offset:1px;background:var(--bg2)}
+.lp-btn{margin-top:8px;width:100%;border:0;border-radius:10px;padding:8px 10px;background:var(--blue);color:#fff;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AQUAMIN">
 </head>
 <body>
 
@@ -947,6 +1017,10 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
     <span>Dashboard</span>
   </div>
+  <div class="tab" onclick="goTab('site')" onmousedown="event.preventDefault()" role="tab" aria-selected="false" aria-controls="panel-site" id="tabbtn-site" tabindex="-1" onkeydown="tabKeydown(event,'site')">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span>Lokasi</span>
+  </div>
   <div class="tab" onclick="goTab('trend')" onmousedown="event.preventDefault()" role="tab" aria-selected="false" aria-controls="panel-trend" id="tabbtn-trend" tabindex="-1" onkeydown="tabKeydown(event,'trend')">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 12s-4-8-10-8S2 12 2 12s4 8 10 8 10-8 10-8z"/><circle cx="12" cy="12" r="3"/></svg>
     <span>Tren Air</span>
@@ -963,17 +1037,13 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
     <span>Analisis</span>
   </div>
-  <div class="tab" onclick="goTab('rainfall')" onmousedown="event.preventDefault()" role="tab" aria-selected="false" aria-controls="panel-rainfall" id="tabbtn-rainfall" tabindex="-1" onkeydown="tabKeydown(event,'rainfall')">
+  <div class="tab" onclick="goTab('rainfall')" data-hidden onmousedown="event.preventDefault()" role="tab" aria-selected="false" aria-controls="panel-rainfall" id="tabbtn-rainfall" tabindex="-1" onkeydown="tabKeydown(event,'rainfall')">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="8" y1="19" x2="8" y2="21"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="16" y1="19" x2="16" y2="21"/><line x1="16" y1="13" x2="16" y2="15"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="12" y1="15" x2="12" y2="17"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
     <span>Curah Hujan</span>
   </div>
   <div class="tab" onclick="goTab('bmkg')" onmousedown="event.preventDefault()" role="tab" aria-selected="false" aria-controls="panel-bmkg" id="tabbtn-bmkg" tabindex="-1" onkeydown="tabKeydown(event,'bmkg')">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
-    <span>Prediksi BMKG</span>
-  </div>
-  <div class="tab" onclick="goTab('environment')" onmousedown="event.preventDefault()" role="tab" aria-selected="false" aria-controls="panel-environment" id="tabbtn-environment" tabindex="-1" onkeydown="tabKeydown(event,'environment')">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 3c0 8.5-1.5 12-9 17"/><path d="M11 20v-9"/><path d="M4 15c3-1 6-2.5 7-4"/></svg>
-    <span>Lingkungan</span>
+    <span>Cuaca</span>
   </div>
 </div>
 
@@ -981,10 +1051,6 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 <div class="panel on" id="panel-dashboard">
   <div class="dash-scroll">
     <div class="hero" id="heroCard" style="display:none" aria-live="polite"></div>
-    <div class="chart-card" id="insightCard" style="display:none">
-      <div class="section-head">🧠 Ringkasan Eksekutif (Otomatis)</div>
-      <div id="insightBody" style="font-size:12px;color:var(--t2);line-height:1.7"></div>
-    </div>
     <div class="chart-card" id="rainOutlookCard" style="display:none">
       <div class="section-head">🌧️ Outlook Cuaca 3 Hari — Area Berisiko Tertinggi</div>
       <div style="font-size:10px;color:var(--t3);margin:-4px 0 10px">Perkiraan curah hujan kumulatif 3 hari ke depan dari stasiun terdekat tiap area, dipadukan dengan rata-rata skor risiko pit di area itu saat ini</div>
@@ -1006,6 +1072,21 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
       <div class="section-head">Ringkasan per Kontraktor</div>
       <div class="contractor-grid" id="contractorGrid"></div>
     </div>
+  </div>
+</div>
+
+<!-- LOKASI: satu pit, elevasi terkini + riwayat -->
+<div class="panel" id="panel-site">
+  <div class="site-scroll">
+    <div class="site-pick">
+      <input type="search" id="siteSearch" list="pitList" placeholder="Cari lokasi / nama pit…" aria-label="Cari lokasi" autocomplete="off"
+        onchange="sitePickFromInput(this.value)" onkeydown="if(event.key==='Enter'){sitePickFromInput(this.value)}">
+      <datalist id="pitList"></datalist>
+      <button type="button" class="hbtn" onclick="nearMe(this)">📍 Terdekat dari saya</button>
+    </div>
+    <div class="near-list" id="nearList"></div>
+    <div><div class="section-head">⭐ Lokasi saya</div><div class="fav-row" id="siteFav"></div></div>
+    <div id="siteBody" style="display:flex;flex-direction:column;gap:16px"></div>
   </div>
 </div>
 
@@ -1036,6 +1117,13 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
       </div>
       <div class="trend-chart-wrap"><canvas id="chartTrendMain"></canvas></div>
     </div>
+    <div class="chart-card">
+      <div class="chart-title">↕️ Perubahan elevasi antar periode — semua pit</div>
+      <div class="chart-sub">Pilih dua periode untuk melihat pit mana yang naik atau turun dan berapa meter. Klik baris untuk membuka lokasinya.</div>
+      <div class="pc-ctl" id="pcCtl"></div>
+      <div class="pc-sum" id="pcSum"></div>
+      <div id="pcBody"></div>
+    </div>
     <div>
       <div class="section-head">Mini Tren per Pit <span style="color:var(--t3);text-transform:none;letter-spacing:0;font-size:10px;margin-left:4px" id="trendCount"></span></div>
       <div class="trend-mini-grid" id="trendMiniGrid"></div>
@@ -1060,13 +1148,6 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 <!-- MAP -->
 <div class="panel" id="panel-map" style="position:relative">
   <div id="map"></div>
-  <canvas id="weatherFxCanvas"></canvas>
-  <div class="weather-badge" id="weatherBadge" style="display:none">
-    <button class="map-fab" id="weatherToggleBtn" onclick="toggleWeatherFx()" aria-pressed="true">
-      <span id="weatherBadgeIcon">🌤️</span>
-      <span id="weatherBadgeLabel">Cerah</span>
-    </button>
-  </div>
   <div class="map-toolbar" id="mapToolbar">
     <button class="map-fab" id="mapFitBtn" onclick="fitMap()">
       <svg viewBox="0 0 24 24"><path d="M3 3h6m-6 0v6M21 3h-6m6 0v6M3 21h6m-6 0v-6M21 21h-6m6 0v-6"/></svg>
@@ -1197,53 +1278,14 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
       <div class="chart-wrap"><canvas id="chartAreaStatus"></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">Distribusi Skor Risiko</div>
-          <div class="chart-sub">Jumlah pit per tingkat skor risiko (0-100) — elevasi mentah tidak dipakai karena baseline tiap area berbeda dan tidak sebanding</div>
-        </div>
-        <button class="chart-maximize-btn" onclick="maximizeChart('elevDist')" title="Perbesar grafik" aria-label="Perbesar grafik">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-      <div class="chart-wrap"><canvas id="chartElevDist"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">Rata-rata Skor Risiko per Kontraktor</div>
-          <div class="chart-sub">Skor risiko komposit (0-100), bukan elevasi mentah — supaya kontraktor yang menangani area sulit tidak otomatis terlihat "buruk" karena baseline elevasi areanya memang berbeda</div>
-        </div>
-        <button class="chart-maximize-btn" onclick="maximizeChart('contractor')" title="Perbesar grafik" aria-label="Perbesar grafik">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-      <div class="chart-wrap compact"><canvas id="chartContractor"></canvas></div>
-    </div>
-    <div class="chart-card">
       <div class="chart-title">📊 Perbandingan Minggu Ini vs Minggu Lalu — per Area</div>
       <div class="chart-sub">Perubahan rata-rata elevasi dibanding periode sebelumnya, per area operasional</div>
       <div id="wowAreaTable"></div>
     </div>
     <div class="chart-card">
-      <div class="chart-title">📊 Perbandingan Minggu Ini vs Minggu Lalu — per Kontraktor</div>
-      <div class="chart-sub">Perubahan rata-rata elevasi dibanding periode sebelumnya, per kontraktor</div>
-      <div id="wowContractorTable"></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-title">⚙️ Efektivitas Pompa per Kontraktor</div>
-      <div class="chart-sub">Rata-rata perubahan elevasi per pompa aktif — nilai negatif (hijau) berarti pompa berhasil menurunkan level air; positif (merah) berarti level tetap naik meski pompa berjalan</div>
-      <div id="pumpEffTable"></div>
-    </div>
-    <div class="chart-card">
       <div class="chart-title">🔮 Proyeksi Overflow — Pit yang Perlu Diawasi ke Depan</div>
       <div class="chart-sub">Estimasi waktu tiap pit mencapai ambang overflow areanya jika tren elevasi saat ini berlanjut — status overflow yang sudah terjadi bisa dilihat di ribbon/daftar peringatan; ini fokus ke yang AKAN terjadi</div>
       <div id="overflowHeatmap"></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-title">Risk Gauge — Semua Pit</div>
-      <div class="chart-sub">Diurutkan dari skor risiko tertinggi. Gauge penuh + merah = risiko tertinggi (bukan sekadar elevasi tinggi/rendah). Klik untuk detail.</div>
-      <div class="gauge-grid" id="gaugeGrid"></div>
     </div>
   </div>
 </div>
@@ -1251,6 +1293,7 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 <!-- RAINFALL -->
 <div class="panel" id="panel-rainfall">
   <div class="rain-scroll">
+    <div class="wx-switch" role="group" aria-label="Tampilan cuaca"><button type="button" data-go="bmkg" aria-pressed="false" onclick="goTab('bmkg')">⛅ Prakiraan BMKG</button><button type="button" data-go="rainfall" aria-pressed="true" onclick="goTab('rainfall')">🌧️ Histori &amp; prakiraan hujan</button></div>
     <div class="rain-header">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div style="flex:1;min-width:200px">
@@ -1267,12 +1310,6 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
       <div class="chart-title">🎯 Indeks Risiko &amp; Insight Curah Hujan</div>
       <div class="chart-sub">Analisis otomatis tren hujan, potensi risiko overflow, dan rekomendasi</div>
       <div id="rainInsightBody" style="font-size:12px;color:var(--t2);line-height:1.7;margin-top:8px"></div>
-    </div>
-    <div class="chart-card" id="correlationCard" style="display:none">
-      <div class="chart-title">🔗 Korelasi Hujan → Pit Terdekat</div>
-      <div class="chart-sub">Pit dicocokkan otomatis ke stasiun hujan terdekat berdasarkan jarak. Pit dengan tren naik + prakiraan hujan tinggi di stasiun terdekatnya ditandai berisiko.</div>
-      <div id="rainElevCorrStat" style="margin-bottom:10px"></div>
-      <div id="correlationBody" style="margin-top:8px"></div>
     </div>
     <div class="chart-card">
       <div class="chart-head">
@@ -1294,10 +1331,8 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
     <div>
       <div class="section-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <span>Detail per Stasiun — Hari Ini</span>
-        <button class="export-btn" onclick="verifyStationElevations()" title="Bandingkan elevasi manual stasiun dengan model DEM Open-Meteo">📐 Verifikasi Elevasi</button>
       </div>
       <div class="rain-station-grid" id="rainStations"></div>
-      <div id="elevVerifyResult"></div>
     </div>
   </div>
 </div>
@@ -1305,6 +1340,7 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 <!-- PREDIKSI BMKG (official, per-desa, interactive) -->
 <div class="panel" id="panel-bmkg">
   <div class="rain-scroll" id="bmkgScroll">
+    <div class="wx-switch" role="group" aria-label="Tampilan cuaca"><button type="button" data-go="bmkg" aria-pressed="true" onclick="goTab('bmkg')">⛅ Prakiraan BMKG</button><button type="button" data-go="rainfall" aria-pressed="false" onclick="goTab('rainfall')">🌧️ Histori &amp; prakiraan hujan</button></div>
     <div class="rain-header">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div style="flex:1;min-width:200px">
@@ -1361,112 +1397,6 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
   </div>
 </div>
 
-<!-- LINGKUNGAN: DEBIT SUNGAI (Open-Meteo Flood/GloFAS) + KUALITAS UDARA (Open-Meteo Air Quality) -->
-<div class="panel" id="panel-environment">
-  <div class="rain-scroll" id="envScroll">
-    <div class="rain-header">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <div style="flex:1;min-width:200px">
-          <div class="rain-header-title">🌿 Lingkungan — Debit Sungai &amp; Kualitas Udara</div>
-          <div class="rain-header-sub">Debit sungai riil (diidentifikasi dari OpenStreetMap, dicocokkan ke tiap pit dalam batas IUPK) dari model GloFAS untuk deteksi dini limpasan, dan kualitas udara (PM2.5/PM10) — bisa dipilih di lokasi manapun lewat peta interaktif — untuk memantau debu &amp; asap di wilayah kerja. Sumber: OpenStreetMap, Open-Meteo Flood API &amp; Air Quality API.</div>
-        </div>
-        <div style="text-align:right;flex-shrink:0">
-          <div style="font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace" id="envUpdated"></div>
-          <button class="export-btn" onclick="loadEnvironmental(true)" style="margin-top:6px">🔄 Muat Ulang</button>
-        </div>
-      </div>
-      <div class="rain-kpi-row" id="envKpiRow"></div>
-    </div>
-
-    <div class="chart-card" id="envFloodInsightCard" style="display:none">
-      <div class="chart-title">🌊 Insight Debit Sungai</div>
-      <div class="chart-sub">Perbandingan rata-rata debit 3 hari terakhir vs proyeksi 3 hari ke depan per stasiun terdekat</div>
-      <div id="envFloodInsightBody" style="font-size:12px;color:var(--t2);line-height:1.7;margin-top:8px"></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">Debit Sungai Terdekat — Histori &amp; Proyeksi (GloFAS)</div>
-          <div class="chart-sub">Garis solid = histori, garis putus-putus = proyeksi. Resolusi model ±5 km, sungai terdekat dari tiap titik.</div>
-        </div>
-        <button class="chart-maximize-btn" onclick="maximizeChart('flood')" title="Perbesar grafik" aria-label="Perbesar grafik">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-      <div class="chart-wrap"><canvas id="chartFlood"></canvas></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">🗺️ Peta Sungai — Wilayah Kerja (IUPK)</div>
-          <div class="chart-sub">Sungai dari data OpenStreetMap dalam &amp; sekitar batas IUPK — <b>bukan</b> dari koordinat rain gauge. Klik pit (titik ungu) atau sungai yang tersorot cyan untuk melihat debit terkininya.</div>
-        </div>
-      </div>
-      <div id="envRiverMap" style="height:340px;border-radius:var(--r);overflow:hidden"></div>
-      <div id="envRiverMapStatus" style="font-size:10.5px;color:var(--t3);margin-top:8px"></div>
-    </div>
-
-    <div>
-      <div class="section-head">Detail Debit per Stasiun — Hari Ini</div>
-      <div class="rain-station-grid" id="envFloodStations"></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">❓ Status Debit &amp; Kekeruhan — Penjelasan Singkat</div>
-      <div style="font-size:11.5px;color:var(--t2);line-height:1.8;margin-top:8px">
-        <div><b style="color:var(--t1)">Status debit (Normal / Di Atas / Di Bawah Normal)</b> — membandingkan debit hari ini dengan climatology GloFAS sendiri (rata-rata &amp; sebaran 20 tahun data model untuk tanggal yang sama). "% median" menunjukkan seberapa jauh dari nilai tengah musiman. Ini data model riil, bukan tebakan.</div>
-        <div style="margin-top:8px"><b style="color:var(--t1)">💧 Estimasi Kekeruhan (proxy)</b> — <b>bukan hasil pengukuran turbidity/TSS sebenarnya</b>. Tidak ada API gratis &amp; real-time untuk kekeruhan atau TSS di titik sembarang; data itu butuh sensor fisik di lapangan atau pemrosesan citra satelit (mis. indeks NDTI dari Sentinel-2). Yang kami tampilkan adalah perkiraan kualitatif dari dua sinyal yang berkorelasi kuat dengan sedimen tersuspensi: <b>anomali debit</b> (di atas/di bawah normal musiman) dan <b>curah hujan kumulatif 3 hari terakhir</b> — makin tinggi keduanya, makin besar potensi limpasan membawa sedimen.</div>
-        <div style="margin-top:8px;color:var(--t3);font-size:10px">Pakai proxy ini sebagai sinyal awal untuk memutuskan kapan perlu sampling air langsung — bukan sebagai pengganti pengukuran turbidity/TSS aktual untuk pelaporan resmi.</div>
-      </div>
-    </div>
-
-
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">📍 Pilih Lokasi — Kualitas Udara</div>
-          <div class="chart-sub">Klik titik pantau tetap untuk lihat PM2.5/PM10-nya langsung di peta, atau klik area kosong mana pun di dalam batas IUPK untuk mengambil &amp; menampilkan kualitas udara titik itu.</div>
-        </div>
-      </div>
-      <div id="envAqMap" style="height:340px;border-radius:var(--r);overflow:hidden"></div>
-      <div id="envAqMapStatus" style="font-size:10.5px;color:var(--t3);margin-top:8px"></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="chart-head-text">
-          <div class="chart-title">Kualitas Udara — PM2.5 &amp; PM10 (48 Jam Terakhir + Prakiraan)</div>
-          <div class="chart-sub">Kategori indikatif berdasarkan ambang PM2.5/PM10 umum — bukan ISPU resmi KLHK.</div>
-        </div>
-        <button class="chart-maximize-btn" onclick="maximizeChart('aq')" title="Perbesar grafik" aria-label="Perbesar grafik">
-          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      </div>
-      <div class="chart-wrap"><canvas id="chartAQ"></canvas></div>
-    </div>
-
-    <div>
-      <div class="section-head">Detail Kualitas Udara per Stasiun — Saat Ini</div>
-      <div class="rain-station-grid" id="envAQStations"></div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">❓ Istilah Kualitas Udara — Penjelasan Singkat</div>
-      <div style="font-size:11.5px;color:var(--t2);line-height:1.8;margin-top:8px">
-        <div><b style="color:var(--t1)">PM2.5</b> — partikel debu/asap berukuran ≤2.5 mikron (sekitar 30× lebih halus dari rambut manusia). Paling berisiko karena bisa masuk jauh ke paru-paru &amp; aliran darah. Sumber umum: asap pembakaran, kendaraan, debu halus tambang.</div>
-        <div style="margin-top:8px"><b style="color:var(--t1)">PM10</b> — partikel debu berukuran ≤10 mikron. Lebih besar dari PM2.5, umumnya tersaring di saluran napas atas. Sumber umum: debu jalan &amp; permukaan tanah/tambang.</div>
-        <div style="margin-top:8px"><b style="color:var(--t1)">µg/m³ (mikrogram per meter kubik)</b> — satuan konsentrasi partikel di udara. Makin tinggi angkanya, makin pekat/banyak partikel di udara tersebut.</div>
-        <div style="margin-top:8px"><b style="color:var(--t1)">Kategori (Baik / Sedang / Tidak Sehat / dst.)</b> — versi sederhana dari ambang batas umum WHO/US-AQI untuk PM2.5 &amp; PM10, dipakai sebagai sinyal cepat di lapangan. Ini <b>bukan</b> perhitungan ISPU resmi KLHK dan tidak dimaksudkan sebagai acuan kepatuhan hukum.</div>
-        <div style="margin-top:8px;color:var(--t3);font-size:10px">Sumber data: Open-Meteo Air Quality API (model CAMS/Copernicus) — estimasi model per jam berbasis satelit &amp; reanalisis, bukan hasil sensor fisik yang dipasang di lokasi.</div>
-      </div>
-    </div>
-
-    <div style="font-size:9.5px;color:var(--t3);margin:4px 2px 24px">Sumber data: Open-Meteo Flood API (GloFAS, Copernicus Emergency Management Service) &amp; Open-Meteo Air Quality API. Sungai: OpenStreetMap (Overpass API), dicocokkan ke tiap pit dalam batas wilayah kerja IUPK (SHP internal: IUPK_Buffer.shp). Data model global, bukan pengukuran langsung di lapangan — gunakan sebagai sinyal dini pelengkap, bukan pengganti pengukuran in-situ.</div>
-  </div>
-</div>
-
 <!-- DETAIL MODAL -->
 <div class="modal-bg" id="helpModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" style="max-width:560px">
@@ -1477,8 +1407,20 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
     <div class="help-body">
       <div class="help-sec">
         <div class="help-h">🧭 Baru pertama kali?</div>
-        <div class="help-p">Ikuti panduan singkat 6 langkah yang menunjukkan bagian-bagian penting dashboard.</div>
+        <div class="help-p">Ikuti panduan singkat yang menunjukkan bagian-bagian penting dashboard.</div>
         <button class="hbtn pri" type="button" style="margin-top:10px" onclick="closeHelpDialog();startTour(true)">Mulai panduan</button>
+      </div>
+      <div class="help-sec">
+        <div class="help-h">📍 Cek elevasi satu lokasi</div>
+        <div class="help-p">Ketik nama pit di kotak <b>Cek elevasi lokasi</b> (Beranda) atau buka tab <b>Lokasi</b>. Tampil elevasi terbaru, kapan &amp; oleh siapa diukur, perubahan dari pengukuran sebelumnya, grafik riwayat (4/12/26 pengukuran terakhir atau semua), dan tabel riwayat yang bisa diekspor ke Excel. Di lapangan, tekan <b>Terdekat dari saya</b> untuk melihat pit terdekat lewat GPS. Klik titik pit di Peta juga langsung membuka halaman ini.</div>
+      </div>
+      <div class="help-sec">
+        <div class="help-h">⏳ Data basi</div>
+        <div class="help-p">Pit yang belum diukur lebih dari 7 hari (atur di STALE_DAYS) diberi tanda jam pasir / label "… hr". Elevasi lama bisa menyesatkan — minta pengukuran ulang sebelum mengambil keputusan.</div>
+      </div>
+      <div class="help-sec">
+        <div class="help-h">🚦 Status otomatis dari batas per pit</div>
+        <div class="help-p">Jika sheet utama punya kolom <b>Batas Waspada (m)</b> dan <b>Batas Overflow (m)</b>, status pit itu ditentukan langsung dari angka elevasi (bukan dari teks "Kondisi"), dan garis batasnya tampil di grafik Lokasi.</div>
       </div>
       <div class="help-sec">
         <div class="help-h">🎯 Skor Risiko (0-100)</div>
@@ -1575,8 +1517,8 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 <!-- ═══ NAVIGASI BAWAH (ponsel) ═══ -->
 <nav id="bnav" aria-label="Navigasi utama">
   <button class="bn on" data-go="dashboard" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>Beranda</button>
+  <button class="bn" data-go="site" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Lokasi</button>
   <button class="bn" data-go="map" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Peta</button>
-  <button class="bn" data-go="trend" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>Tren</button>
   <button class="bn" data-go="table" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Tabel</button>
   <button class="bn" data-go="more" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Lainnya</button>
 </nav>
@@ -1584,10 +1526,9 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
   <div class="more-box">
     <div class="more-grab"></div>
     <div class="more-grid">
+      <button class="more-it" data-go="trend" type="button"><span>📈</span>Tren & perubahan</button>
       <button class="more-it" data-go="analysis" type="button"><span>📊</span>Analisis</button>
-      <button class="more-it" data-go="rainfall" type="button"><span>🌧️</span>Curah Hujan</button>
-      <button class="more-it" data-go="bmkg" type="button"><span>⛅</span>Prediksi BMKG</button>
-      <button class="more-it" data-go="environment" type="button"><span>🌿</span>Lingkungan</button>
+      <button class="more-it" data-go="bmkg" type="button"><span>⛅</span>Cuaca</button>
       <button class="more-it" data-act="share" type="button"><span>📤</span>Bagikan ringkasan</button>
       <button class="more-it" data-act="theme" type="button"><span id="moreThemeIco">🌙</span><b id="moreThemeTxt" style="font-weight:600">Tema gelap</b></button>
       <button class="more-it" data-act="tour" type="button"><span>🧭</span>Panduan singkat</button>
@@ -1674,6 +1615,15 @@ Chart.defaults.color = CT().tick;
 // ─────────────────────────────────────────────────────────────
 const SHEET_PUBHTML = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-Ih-WeHBl1DexyfATFfNDXEnfgwgeSnZh0AQ_BBUOTDkwx_1XrZiLzdFt2ErEDAwHkgcMjRgS1O5t/pub?output=csv';
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
+// ── Sheet LOG pengukuran (opsional) ──────────────────────────
+// Kolom: Tanggal | Pit | Elevasi | Petugas | Catatan | Foto (nama kolom
+// fleksibel; hasil Google Form juga bisa langsung dipakai). Publikasikan
+// sheet itu (File → Share → Publish to web → CSV) lalu tempel link-nya di
+// sini. Kosongkan bila belum dipakai — aplikasi tetap memakai kolom minggu.
+const LOG_SHEET_CSV = '';
+const LOG_DATE_ORDER = 'auto';   // 'auto' | 'dmy' (31/12/2026) | 'mdy' (12/31/2026)
+// Pit yang tidak diukur lebih lama dari ini (hari) ditandai "data basi".
+const STALE_DAYS = 7;
 
 const KNOWN_COLS = new Set([
   'no','easting','northing','delta elevasi (m)','area','pit','kondisi',
@@ -1689,6 +1639,8 @@ function detectWeekColumns(rows){
   const candidates = headers.filter(h=>{
     const key = h.toLowerCase().trim();
     if(KNOWN_COLS.has(key)) return false;
+    // kolom ambang/atribut numerik bukan periode pengukuran
+    if(/batas|waspada|overflow|spillway|target|volume|pompa|curah|hujan|delta|koordinat|lat|lon/.test(key)) return false;
     if(key==='') return false;
     const looksLikeDate = !isNaN(new Date(h)) && /\d{4}/.test(h);
     if(looksLikeDate) return true;
@@ -1802,7 +1754,6 @@ let clusterGroup = null;
 let showFavOnly = false;
 
 // Lingkungan: debit sungai (Flood API) + kualitas udara (Air Quality API)
-let envData = {flood:[], aq:[], updated:null};
 let envLoadState = 'idle'; // 'idle' | 'loading' | 'error' | 'loaded'
 let envLoadErrorMsg = '';
 
@@ -2040,112 +1991,6 @@ function findNearestStation(ll){
 }
 
 // ─────────────────────────────────────────────────────────────
-// REAL RIVER IDENTIFICATION (OpenStreetMap, within/near the IUPK working
-// area) — replaces the previous approach of silently trusting whichever
-// GloFAS grid cell happened to be nearest a station's coordinate (which,
-// for the rain gauge, isn't even meant to represent a river location).
-// We fetch actual named waterway geometry from OSM via Overpass, restricted
-// to the IUPK bounding box, then snap each PIT (never the rain gauge — see
-// RIVER_STATIONS above) to the nearest real river segment. The matched
-// river's own coordinate (not the pit's) is what should conceptually be
-// queried for discharge, since that's the point GloFAS's hydrography
-// network actually resolves to; we still query at the pit's coordinate
-// (Open-Meteo snaps to its own nearest river cell internally either way)
-// but now we can show the user, on a map, exactly which real river that
-// corresponds to instead of leaving it as an opaque model pick.
-// ─────────────────────────────────────────────────────────────
-let RIVERS = [];              // [{id,name,waterway,coords:[[lat,lon],...]}]
-let riversLoadState = 'idle'; // 'idle' | 'loading' | 'loaded' | 'error'
-let riversLoadError = '';
-const RIVER_MATCH = {};       // station name -> {river, distKm, lat, lng}
-
-// Point-to-segment distance in km using a small local equirectangular
-// projection centered on the query point — plenty accurate at the few-km
-// scale we're matching over, far cheaper than a proper geodesic solve.
-function distPointToSegmentKm(p, a, b){
-  const R = 6371;
-  const refLat = p[0]*Math.PI/180;
-  const toXY = (pt)=>[
-    (pt[1]-p[1]) * Math.PI/180 * R * Math.cos(refLat),
-    (pt[0]-p[0]) * Math.PI/180 * R,
-  ];
-  const A = toXY(a), B = toXY(b);
-  const ABx=B[0]-A[0], ABy=B[1]-A[1];
-  const lenSq = ABx*ABx+ABy*ABy;
-  let t = lenSq>1e-12 ? ((-A[0])*ABx+(-A[1])*ABy)/lenSq : 0;
-  t = Math.max(0, Math.min(1, t));
-  const cx = A[0]+ABx*t, cy = A[1]+ABy*t;
-  return { dist: Math.hypot(cx,cy), nearLat: a[0]+(b[0]-a[0])*t, nearLng: a[1]+(b[1]-a[1])*t };
-}
-
-async function loadNearbyRivers(){
-  if(riversLoadState==='loaded' || riversLoadState==='loading') return;
-  riversLoadState = 'loading';
-  riversLoadError = '';
-  try{
-    const [south,west,north,east] = IUPK_BOUNDARY.bbox;
-    // Small margin around the IUPK box so a river running just outside the
-    // boundary line but still clearly the "local" river isn't missed.
-    const m = 0.03;
-    const bbox = `${(south-m).toFixed(5)},${(west-m).toFixed(5)},${(north+m).toFixed(5)},${(east+m).toFixed(5)}`;
-    const query = `[out:json][timeout:25];(way["waterway"~"^(river|stream|canal)$"](${bbox}););out geom;`;
-    const url = 'https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query);
-    const r = await fetch(url);
-    if(!r.ok) throw new Error(`Overpass API error: ${r.status}`);
-    const data = await r.json();
-    RIVERS = (data.elements||[])
-      .filter(el=>el.type==='way' && el.geometry && el.geometry.length>1)
-      .map(el=>({
-        id: el.id,
-        name: (el.tags && el.tags.name) ? el.tags.name : null,
-        waterway: el.tags ? el.tags.waterway : null,
-        coords: el.geometry.map(g=>[g.lat, g.lon]),
-      }));
-    if(!RIVERS.length) throw new Error('Tidak ada data sungai OSM di area ini');
-    riversLoadState = 'loaded';
-    matchStationsToRivers();
-    if(typeof renderRiversOnEnvMap==='function') renderRiversOnEnvMap();
-    if(typeof buildFloodChartAndCards==='function' && envData && envData.flood && envData.flood.length) buildFloodChartAndCards();
-  }catch(e){
-    console.error('Gagal memuat sungai OSM:', e);
-    riversLoadState = 'error';
-    riversLoadError = e.message;
-    if(typeof renderRiversOnEnvMap==='function') renderRiversOnEnvMap();
-  }
-}
-
-function findNearestRiver(lat, lng){
-  if(!RIVERS.length) return null;
-  let best = null;
-  RIVERS.forEach(riv=>{
-    for(let i=0;i<riv.coords.length-1;i++){
-      const seg = distPointToSegmentKm([lat,lng], riv.coords[i], riv.coords[i+1]);
-      if(!best || seg.dist < best.distKm){
-        best = {river:riv, distKm:seg.dist, lat:seg.nearLat, lng:seg.nearLng};
-      }
-    }
-  });
-  return best;
-}
-
-function matchStationsToRivers(){
-  RIVER_STATIONS.forEach(st=>{
-    const m = findNearestRiver(st.lat, st.lng);
-    if(m) RIVER_MATCH[st.name] = m;
-  });
-}
-function riverShortName(stationName){
-  const m = RIVER_MATCH[stationName];
-  if(!m) return null;
-  return m.river.name || 'sungai tanpa nama';
-}
-function riverLabelFor(stationName){
-  const m = RIVER_MATCH[stationName];
-  if(!m) return null;
-  return (m.river.name || 'Sungai tanpa nama (OSM)') + ` (~${m.distKm.toFixed(2)} km dari pit)`;
-}
-
-// ─────────────────────────────────────────────────────────────
 // SIMPLE LINEAR PROJECTION (elevation trend forecasting)
 // ─────────────────────────────────────────────────────────────
 // Ordinary least-squares regression over (period index -> elevation) using
@@ -2352,19 +2197,7 @@ function computeContractorPumpEffectiveness(data){
 // related to how much rain its nearest station is forecast to receive?
 // This answers "do wetter areas tend to have faster-rising pits right
 // now?" rather than pretending to reconstruct history we don't have.
-function computeRainElevCrossCorrelation(data, stationForecast){
-  const pairs = [];
-  data.forEach(d=>{
-    if(!d._nearestStation || d._delta===null) return;
-    const mm = stationForecast[d._nearestStation.name];
-    if(mm===undefined) return;
-    pairs.push([mm, d._delta]);
-  });
-  if(pairs.length<5) return null;
-  const a = pairs.map(p=>p[0]), b = pairs.map(p=>p[1]);
-  const r = pearsonCorrelation(a,b);
-  return r===null?null:{r, n:pairs.length};
-}
+
 
 // ─────────────────────────────────────────────────────────────
 // WEEK-OVER-WEEK AREA/CONTRACTOR COMPARISON
@@ -2719,14 +2552,12 @@ function setLoadTxt(t){ document.getElementById('loadTxt').textContent = t; }
 function buildAll(){
   buildRibbon();
   buildDashboard();
-  buildInsights();
   buildMapMarkers();
   buildTable();
   buildAnalysis();
   populateFilters();
   buildTrendPanel();
   populateCompareSelects();
-  buildCorrelationCard();
   buildRainOutlook();
   updatePeriodInfo();
 }
@@ -2750,56 +2581,7 @@ function updatePeriodInfo(){
 // how many pits need attention, which are rising fastest, and a
 // one-line operational recommendation. This turns raw numbers into
 // something a manager can read in 10 seconds without opening the table.
-function buildInsights(){
-  const card = document.getElementById('insightCard');
-  const body = document.getElementById('insightBody');
-  if(!DATA.length){ card.style.display='none'; return; }
 
-  const overflow = DATA.filter(d=>d._sk==='overflow');
-  const rising = DATA.filter(d=>d._trend==='rising').sort((a,b)=>(b._delta||0)-(a._delta||0));
-  const missing = DATA.filter(d=>d._sk==='missing');
-  const withE = DATA.filter(d=>d._elev!==null).map(d=>d._elev);
-  const avgElev = withE.length ? (withE.reduce((a,v)=>a+v,0)/withE.length) : null;
-
-  const lines = [];
-  if(overflow.length){
-    const names = overflow.slice(0,3).map(d=>d['Pit']).join(', ');
-    lines.push(`🔴 <b>${overflow.length} pit dalam status Overflow</b>${overflow.length>3?` (termasuk ${names}, dan lainnya)`:` (${names})`} — perlu tindakan pompa/dewatering segera.`);
-  }else{
-    lines.push(`🟢 Tidak ada pit dalam status Overflow saat ini — kondisi terkendali.`);
-  }
-  if(rising.length){
-    const top = rising[0];
-    lines.push(`📈 Pit dengan kenaikan elevasi tercepat: <b>${top['Pit']}</b> (${top._delta>0?'+':''}${top._delta.toFixed(2)}m) — pantau lebih ketat pada periode berikutnya.`);
-  }
-  if(missing.length>0){
-    lines.push(`❓ ${missing.length} pit tidak memiliki data elevasi terbaru — verifikasi pengambilan data lapangan.`);
-  }
-  if(avgElev!==null){
-    lines.push(`📊 Rata-rata elevasi seluruh pit saat ini: <b>${avgElev.toFixed(1)} mdpl</b> dari ${withE.length} pit dengan data valid.`);
-  }
-  const pct = DATA.length ? Math.round((overflow.length/DATA.length)*100) : 0;
-  if(pct>=15){
-    // "Risiko sistemik" here means overflow bukan cuma masalah 1-2 pit yang bisa
-    // ditangani lokal oleh kontraktornya masing-masing — saat proporsinya sudah
-    // sebesar ini, kemungkinan besar ada penyebab bersama (hujan lebat merata,
-    // kapasitas pompa keseluruhan kurang, atau tunggakan dewatering) yang butuh
-    // koordinasi lintas area/kontraktor, bukan hanya tindakan per-pit.
-    lines.push(`⚠️ ${pct}% dari total pit berstatus overflow secara bersamaan — ini indikasi <b>risiko sistemik</b>: kemungkinan ada penyebab bersama (hujan merata, kapasitas pompa keseluruhan kurang) yang menyerang banyak area sekaligus, bukan sekadar masalah lokal 1-2 pit. Perlu koordinasi lintas kontraktor/area, bukan hanya penanganan per-pit.`);
-  }
-
-  // Forward-looking: pits projected to reach their area's empirical overflow
-  // threshold soon, based on current trend — this is the "what's coming next"
-  // view the raw current-status counts above don't give.
-  const soon = DATA.filter(d=>d._overflowEta && d._overflowEta.weeks<=4).sort((a,b)=>a._overflowEta.weeks-b._overflowEta.weeks);
-  if(soon.length){
-    const names = soon.slice(0,3).map(d=>`${d['Pit']} (~${d._overflowEta.weeks}mgg)`).join(', ');
-    lines.push(`🔮 <b>${soon.length} pit diproyeksikan mencapai ambang overflow dalam ≤4 minggu</b> jika tren saat ini berlanjut: ${names}${soon.length>3?', dan lainnya':''} — lihat tab Analisis untuk daftar lengkap.`);
-  }
-
-  body.innerHTML = lines.map(l=>`<div style="padding:4px 0;border-bottom:1px dashed rgba(var(--ln),.05)">${l}</div>`).join('');
-  card.style.display = '';
-}
 
 // ─────────────────────────────────────────────────────────────
 // RIBBON
@@ -3088,7 +2870,7 @@ function updateMainTrendChart(){
   if(!idx && idx!==0) return;
   const d = DATA[idx];
   if(!d) return;
-  showDetail(idx);
+  openSite(idx);
 }
 
 function buildMiniTrends(pits){
@@ -3144,6 +2926,7 @@ function buildMiniTrends(pits){
       grad.addColorStop(0,col+'40');
       grad.addColorStop(1,col+'00');
 
+      { const ex = Chart.getChart(canvas); if(ex) ex.destroy(); } // dibangun ulang cepat 2x → canvas masih dipakai
       sparkCharts[canvasId] = new Chart(canvas,{
         type:'line',
         data:{
@@ -3314,7 +3097,7 @@ function buildMapMarkers(){
 
     const icon = L.divIcon({
       className:'',
-      html:`<div style="width:${size}px;height:${size}px;background:${col};border:2px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 ${sk==='overflow'?'6px':'3px'} ${col}33;transition:transform .2s;cursor:pointer"></div>`,
+      html:pmLabelWrap(d, `<div style="width:${size}px;height:${size}px;background:${col};border:2px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 0 ${sk==='overflow'?'6px':'3px'} ${col}33;transition:transform .2s;cursor:pointer"></div>`),
       iconSize:[size,size],iconAnchor:[size/2,size/2],popupAnchor:[0,-10]
     });
 
@@ -3327,7 +3110,7 @@ function buildMapMarkers(){
     // `sk` is stashed on the marker's own options so the cluster's
     // iconCreateFunction can inspect the severity of everything folded
     // inside a badge without needing a separate lookup table.
-    const m = L.marker(d._ll,{icon,sk}).bindPopup(pop).on('click',()=>showDetail(idx));
+    const m = L.marker(d._ll,{icon,sk}).bindTooltip(pop+'<div class="pm-hint">Klik untuk melihat riwayat</div>',{direction:'top',offset:[0,-10],opacity:1,className:'pm-tip'}).on('click',()=>openSite(idx));
     m._aquaPitIdx = idx;
     if(clusterGroup) clusterGroup.addLayer(m);
     else m.addTo(map);
@@ -3418,133 +3201,10 @@ function refreshRainGaugePopups(){
 // stations' today-codes — rain wins if ANY meaningful share of stations
 // show it, since that's operationally what matters (a shower in one
 // corner of the AOI is still worth flagging visually).
-let weatherFxEnabled = true;
-try{ weatherFxEnabled = localStorage.getItem('aquamin_weatherfx')!=='0'; }catch(e){}
-let weatherFxAnimId = null;
-let rainParticles = [];
-const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function isRainWeatherCode(c){
-  // WMO weather codes used by Open-Meteo: 51-67 drizzle/rain, 80-82 rain
-  // showers, 95-99 thunderstorm.
-  return (c>=51&&c<=67)||(c>=80&&c<=82)||(c>=95&&c<=99);
-}
-function getCurrentWeatherSummary(){
-  if(!rainData.stations || !rainData.stations.length) return null;
-  const codes = rainData.stations.map(s=>{
-    const c = s._split && s._split.wcode ? s._split.wcode.past.slice(-1)[0] : undefined;
-    return (c!==undefined && c!==null && !isNaN(c)) ? +c : null;
-  }).filter(c=>c!==null);
-  if(!codes.length) return null;
-  const rainCodes = codes.filter(isRainWeatherCode);
-  if(rainCodes.length){
-    const heavy = rainCodes.some(c=>(c>=65&&c<=67)||(c>=82&&c<=82)||(c>=95&&c<=99));
-    return {type:'rain', intensity:heavy?'heavy':'light', ratio:rainCodes.length/codes.length};
-  }
-  const cloudyCount = codes.filter(c=>[2,3].includes(c)).length;
-  if(cloudyCount >= codes.length/2) return {type:'cloudy'};
-  return {type:'clear'};
-}
-
-function resizeWeatherCanvas(){
-  const canvas = document.getElementById('weatherFxCanvas');
-  const wrap = document.getElementById('panel-map');
-  if(!canvas||!wrap) return;
-  canvas.width = wrap.clientWidth;
-  canvas.height = wrap.clientHeight;
-}
-function stopRainAnimation(){
-  if(weatherFxAnimId){ cancelAnimationFrame(weatherFxAnimId); weatherFxAnimId=null; }
-  const canvas = document.getElementById('weatherFxCanvas');
-  if(canvas){ const ctx=canvas.getContext('2d'); ctx && ctx.clearRect(0,0,canvas.width,canvas.height); }
-}
-function startRainAnimation(intensity){
-  const canvas = document.getElementById('weatherFxCanvas');
-  if(!canvas) return;
-  resizeWeatherCanvas();
-  const ctx = canvas.getContext('2d');
-  const count = intensity==='heavy' ? 140 : 60;
-  rainParticles = Array.from({length:count},()=>({
-    x:Math.random()*canvas.width,
-    y:Math.random()*canvas.height,
-    len:8+Math.random()*10,
-    speed:(intensity==='heavy'?9:5)+Math.random()*4,
-    drift:intensity==='heavy'?2.2:1.2,
-    opacity:.25+Math.random()*.35,
-  }));
-  function frame(){
-    if(activeTab!=='map' || !weatherFxEnabled){ weatherFxAnimId=null; return; }
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.strokeStyle = 'rgba(160,205,255,.7)';
-    ctx.lineCap = 'round';
-    rainParticles.forEach(p=>{
-      ctx.globalAlpha = p.opacity;
-      ctx.lineWidth = intensity==='heavy'?1.6:1.1;
-      ctx.beginPath();
-      ctx.moveTo(p.x,p.y);
-      ctx.lineTo(p.x+p.drift, p.y+p.len);
-      ctx.stroke();
-      p.x += p.drift; p.y += p.speed;
-      if(p.y > canvas.height){ p.y = -p.len; p.x = Math.random()*canvas.width; }
-      if(p.x > canvas.width){ p.x = 0; }
-    });
-    ctx.globalAlpha = 1;
-    weatherFxAnimId = requestAnimationFrame(frame);
-  }
-  weatherFxAnimId = requestAnimationFrame(frame);
-}
-function renderAmbientDOM(type){
-  const wrap = document.getElementById('panel-map');
-  if(!wrap) return;
-  wrap.querySelectorAll('.weather-fx-sun,.weather-fx-cloud').forEach(el=>el.remove());
-  if(!weatherFxEnabled) return;
-  if(type==='clear'){
-    const sun = document.createElement('div');
-    sun.className = 'weather-fx-sun';
-    wrap.appendChild(sun);
-  } else if(type==='cloudy'){
-    for(let i=0;i<3;i++){
-      const c = document.createElement('div');
-      c.className = 'weather-fx-cloud';
-      c.style.top = (6+i*13)+'%';
-      c.style.animationDuration = (38+i*14)+'s';
-      c.style.animationDelay = (-i*11)+'s';
-      wrap.appendChild(c);
-    }
-  }
-}
-const WEATHER_BADGE_META = {
-  rain:{icon:'🌧️',label:'Hujan'},
-  cloudy:{icon:'☁️',label:'Berawan'},
-  clear:{icon:'🌤️',label:'Cerah'},
-};
-function updateWeatherFx(){
-  const badge = document.getElementById('weatherBadge');
-  const btn = document.getElementById('weatherToggleBtn');
-  if(!badge) return;
-  const summary = getCurrentWeatherSummary();
-  stopRainAnimation();
-  document.querySelectorAll('#panel-map .weather-fx-sun,#panel-map .weather-fx-cloud').forEach(el=>el.remove());
-  if(!summary){ badge.style.display='none'; return; }
-  badge.style.display='';
-  const meta = WEATHER_BADGE_META[summary.type];
-  document.getElementById('weatherBadgeIcon').textContent = meta.icon;
-  document.getElementById('weatherBadgeLabel').textContent = summary.type==='rain' ? `Hujan (${Math.round(summary.ratio*100)}% area)` : meta.label;
-  btn.setAttribute('aria-pressed', weatherFxEnabled?'true':'false');
-  btn.title = weatherFxEnabled ? 'Efek cuaca aktif — klik untuk matikan' : 'Efek cuaca nonaktif — klik untuk nyalakan';
-  if(prefersReducedMotion || !weatherFxEnabled || activeTab!=='map') return;
-  if(summary.type==='rain') startRainAnimation(summary.intensity);
-  else renderAmbientDOM(summary.type);
-}
-function toggleWeatherFx(){
-  weatherFxEnabled = !weatherFxEnabled;
-  try{ localStorage.setItem('aquamin_weatherfx', weatherFxEnabled?'1':'0'); }catch(e){}
-  updateWeatherFx();
-}
-window.addEventListener('resize', ()=>{ if(activeTab==='map') resizeWeatherCanvas(); });
-document.addEventListener('visibilitychange', ()=>{
-  if(document.hidden) stopRainAnimation(); else updateWeatherFx();
-});
+// Animasi cuaca di peta dihapus (hanya hiasan, memberatkan HP).
+function resizeWeatherCanvas(){}
+function stopRainAnimation(){}
+function updateWeatherFx(){}
 
 // ─────────────────────────────────────────────────────────────
 // MAP FEATURE: RAIN GAUGE COVERAGE ZONES (Voronoi-style circles)
@@ -3918,7 +3578,7 @@ function renderTable(){
       <td>${risk?`<span class="badge" style="background:${risk.col}22;color:${risk.col}">${risk.score}</span>`:'—'}</td>
       <td>${badge(d._sk)} ${watchBadge(d)}</td>
       <td style="color:var(--t2)">${escapeHtml(d['Kondisi']||d['Status'])||'—'}</td>
-      <td style="color:var(--t3);font-size:11px">${fmtD(tglUpdate)}</td>
+      <td style="color:var(--t3);font-size:11px">${fmtD(tglUpdate)}${staleBadge(d)}</td>
     </tr>`;
   }).join('');
 }
@@ -4202,78 +3862,7 @@ function buildAnalysis(){
     }
   });
 
-  // ── Distribusi Skor Risiko — pakai skor risiko komposit (0-100, area-agnostik)
-  // alih-alih elevasi mentah. Elevasi mentah antar area tidak sebanding karena
-  // tiap area punya elevasi dasar/pit floor yang berbeda secara alami; skor
-  // risiko sudah memperhitungkan jarak-ke-target, tren, dan curah hujan
-  // sehingga pit dari area manapun bisa dibandingkan setara.
-  const riskVals = DATA.filter(d=>d._risk).map(d=>d._risk.score);
-  const rBins=[0,0,0,0,0]; // 0-19, 20-39, 40-59, 60-79, 80-100
-  const rLabels=['0-19\nRendah','20-39\nSedang','40-59\nSedang-Tinggi','60-79\nTinggi','80-100\nKritis'];
-  riskVals.forEach(v=>{const b=Math.min(4,Math.floor(v/20));rBins[b]++;});
-  const rColors = ['#00E5C8','#3B9EFF','#FFB730','#FF7A4F','#FF4F4F'];
-  if(charts.elevDist) charts.elevDist.destroy();
-  charts.elevDist = new Chart(document.getElementById('chartElevDist'),{
-    type:'bar',
-    data:{labels:rLabels,datasets:[{
-      label:'Jumlah Pit',data:rBins,
-      backgroundColor:rColors.map(c=>c+'D9'),borderColor:rColors,borderWidth:1,
-      borderRadius:3,borderSkipped:false,
-      datalabels:{
-        display:(ctx)=> ctx.dataset.data[ctx.dataIndex]>0,
-        color:CT().ink, font:{size:11,weight:'700'}, anchor:'end', align:'top', offset:2,
-      },
-    }]},
-    options:{...baseCfg,plugins:{legend:{display:false}}}
-  });
-
-  // ── Rata-rata Skor Risiko per Kontraktor — ganti dari "rata-rata elevasi"
-  // (yang mencampur pit dari area dengan baseline elevasi berbeda-beda, jadi
-  // menyesatkan untuk menilai kontraktor mana yang berkinerja baik) ke skor
-  // risiko rata-rata: metrik yang sudah area-independent, sehingga kontraktor
-  // yang menangani area sulit tidak otomatis terlihat "buruk" hanya karena
-  // elevasi absolut area itu memang berbeda.
-  const cons = [...new Set(DATA.map(d=>(d['Kontraktor']||'?').trim()))].filter(Boolean).sort();
-  const conRisk = cons.map(c=>{const rs=DATA.filter(d=>(d['Kontraktor']||'').trim()===c&&d._risk).map(d=>d._risk.score);return rs.length?rs.reduce((a,v)=>a+v,0)/rs.length:null;});
-  if(charts.contractor) charts.contractor.destroy();
-  charts.contractor = new Chart(document.getElementById('chartContractor'),{
-    type:'bar',
-    data:{labels:cons,datasets:[{
-      label:'Rata-rata Skor Risiko',data:conRisk,
-      backgroundColor:conRisk.map(v=>v===null?'#3E547299':v>=50?'#FF4F4F99':v>=25?'#FFB73099':'#00E5C899'),
-      borderColor:conRisk.map(v=>v===null?'#3E5472':v>=50?'#FF4F4F':v>=25?'#FFB730':'#00E5C8'),
-      borderWidth:1,borderRadius:4,
-      datalabels:{
-        display:(ctx)=> ctx.dataset.data[ctx.dataIndex]!==null,
-        color:CT().ink, font:{size:10,weight:'700',family:"'JetBrains Mono',monospace"},
-        anchor:'end', align:'right', offset:6,
-        formatter:(v)=> v!==null ? Math.round(v)+'/100' : '',
-      },
-    }]},
-    options:{...baseCfg,indexAxis:'y',layout:{padding:{right:56}},scales:{...baseCfg.scales,x:{...baseCfg.scales.x,max:100}},plugins:{legend:{display:false}}}
-  });
-
-  // Gauge grid: posisi & warna kini konsisten, sama-sama berbasis skor risiko
-  // komposit (bukan posisi campur elevasi-mentah + warna status seperti
-  // sebelumnya), jadi "penuh gauge" = "lebih berisiko" secara literal.
-  const sorted = [...DATA].filter(d=>d._elev!==null&&d._risk).sort((a,b)=>b._risk.score-a._risk.score);
-  document.getElementById('gaugeGrid').innerHTML = sorted.map(d=>{
-    const pct = d._risk.score;
-    const col = d._risk.col;
-    const idx = DATA.indexOf(d);
-    return `<div class="gauge-card" onclick="showDetail(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail(${idx})}" aria-label="Lihat detail ${escapeHtml(d['Pit'])}, skor risiko ${pct} dari 100">
-      <div class="gauge-name" title="${escapeHtml(d['Pit'])}">${escapeHtml(d['Pit'])}</div>
-      <svg width="80" height="40" viewBox="0 0 80 40" aria-hidden="true" focusable="false">
-        <path d="M10 35 A30 30 0 0 1 70 35" stroke="#1E2D45" stroke-width="7" fill="none" stroke-linecap="round"/>
-        <path d="M10 35 A30 30 0 0 1 70 35" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${Math.PI*30}" stroke-dashoffset="${Math.PI*30*(1-pct/100)}" style="transition:stroke-dashoffset .5s;filter:drop-shadow(0 0 4px ${col}66)"/>
-      </svg>
-      <div class="gauge-num" style="color:${col}">${pct}/100</div>
-      <div class="gauge-area">${escapeHtml((((d['Area']||d['Keterangan']||'').trim()||'—')).substring(0,14))}</div>
-    </div>`;
-  }).join('');
-
   buildWowTables();
-  buildPumpEffectivenessTable();
   buildOverflowProjection();
 
   forceReflow(document.querySelector('#panel-analysis .ana-scroll'));
@@ -4301,31 +3890,12 @@ function renderWowRows(rows, containerId, unit){
 }
 function buildWowTables(){
   renderWowRows(computeWowComparison(DATA,'area'), 'wowAreaTable', 'm');
-  renderWowRows(computeWowComparison(DATA,'contractor'), 'wowContractorTable', 'm');
 }
 
 // ─────────────────────────────────────────────────────────────
 // PUMP EFFECTIVENESS TABLE
 // ─────────────────────────────────────────────────────────────
-function buildPumpEffectivenessTable(){
-  const el = document.getElementById('pumpEffTable');
-  if(!el) return;
-  const entries = Object.entries(contractorPumpEffectiveness).sort((a,b)=>a[1].avgDeltaPerPump-b[1].avgDeltaPerPump);
-  if(!entries.length){
-    el.innerHTML = `<div class="wow-empty">Data "Jumlah Pompa Aktif" belum cukup terisi untuk menghitung efektivitas.</div>`;
-    return;
-  }
-  const maxAbs = Math.max(...entries.map(([,v])=>Math.abs(v.avgDeltaPerPump)),0.01);
-  el.innerHTML = entries.map(([name,v])=>{
-    const col = v.avgDeltaPerPump<=0?'var(--teal)':'var(--red)';
-    const pct = Math.min(100, Math.abs(v.avgDeltaPerPump)/maxAbs*100);
-    return `<div class="wow-row">
-      <div class="wow-name" title="${escapeHtml(name)}">${escapeHtml(name)} <span style="color:var(--t3);font-weight:400;font-size:9.5px">(rata ${v.avgPumps.toFixed(1)} pompa/pit, n=${v.n})</span></div>
-      <div class="wow-bar-track"><div class="wow-bar-fill" style="width:${pct}%;background:${col}"></div></div>
-      <div class="wow-val" style="color:${col}">${v.avgDeltaPerPump>0?'+':''}${v.avgDeltaPerPump.toFixed(3)}m</div>
-    </div>`;
-  }).join('');
-}
+
 
 // ─────────────────────────────────────────────────────────────
 // OVERFLOW PROJECTION — forward-looking, replaces the old per-week
@@ -4564,6 +4134,7 @@ function showDetail(idx){
   document.getElementById('mFields').innerHTML = flds.map(f=>`<div class="mf ${f.full?'full':''}"><div class="mf-l">${f.l}</div><div class="mf-v">${f.v}</div></div>`).join('');
 
   const acts = [];
+  acts.unshift(`<button class="mact primary" onclick="openSite(${idx})">📈 Riwayat lengkap</button>`);
   acts.push(`<button class="mact" onclick="toggleFavorite(${idx})">${isFavorite(d)?'⭐ Favorit':'☆ Favoritkan'}</button>`);
   if(d._ll) acts.push(`<button class="mact" onclick="goToMap(${idx})"><svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Peta</button>`);
   if(d._ll) acts.push(`<button class="mact primary" onclick="openGMaps(${idx})"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 0 0-8-8z"/></svg>Google Maps</button>`);
@@ -5124,596 +4695,6 @@ function weatherCodeInfo(code){
   return {icon:'🌤️',label:'—'};
 }
 
-// ─────────────────────────────────────────────────────────────
-// LINGKUNGAN: DEBIT SUNGAI (Open-Meteo Flood API / GloFAS)
-//            + KUALITAS UDARA (Open-Meteo Air Quality API)
-// Debit sungai: HANYA titik pit (RIVER_STATIONS) — sengaja TIDAK memakai
-// koordinat rain gauge (lihat komentar di RIVER_STATIONS), karena rain
-// gauge tidak merepresentasikan lokasi sungai manapun. Sungai aktual yang
-// dianalisis diidentifikasi lewat data OpenStreetMap (loadNearbyRivers)
-// dan ditampilkan di peta, bukan cuma dipetakan dari grid model.
-// Kualitas udara: tetap memakai semua RAIN_STATIONS (pit + rain gauge)
-// sebagai titik pantau tetap, DITAMBAH peta interaktif (envAqMap) supaya
-// user bisa memilih titik manapun di dalam wilayah kerja.
-// ─────────────────────────────────────────────────────────────
-async function loadEnvironmental(isManualRefresh){
-  document.getElementById('envUpdated').textContent = 'Memuat...';
-  envLoadState = 'loading';
-  try{
-    loadNearbyRivers(); // fire-and-forget: river map/labels update themselves once this resolves
-    const [floodSettled, aqSettled] = await Promise.all([
-      Promise.allSettled(RIVER_STATIONS.map(async st=>{
-        const url = `https://flood-api.open-meteo.com/v1/flood?latitude=${st.lat}&longitude=${st.lng}&daily=river_discharge,river_discharge_mean,river_discharge_median,river_discharge_max,river_discharge_min,river_discharge_p25,river_discharge_p75&timezone=Asia%2FMakassar&past_days=7&forecast_days=14`;
-        const r = await fetch(url);
-        const data = await r.json();
-        if(!r.ok || data.error) throw new Error(`Flood API error untuk ${st.name}: ${data.reason || r.status}`);
-        if(!data.daily || !data.daily.time || !data.daily.time.length) throw new Error(`Flood API tidak mengembalikan data untuk ${st.name}`);
-        return {...st, daily:data.daily};
-      })),
-      Promise.allSettled(RAIN_STATIONS.map(async st=>{
-        const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${st.lat}&longitude=${st.lng}&hourly=pm2_5,pm10&timezone=Asia%2FMakassar&past_days=2&forecast_days=3`;
-        const r = await fetch(url);
-        const data = await r.json();
-        if(!r.ok || data.error) throw new Error(`Air Quality API error untuk ${st.name}: ${data.reason || r.status}`);
-        if(!data.hourly || !data.hourly.time || !data.hourly.time.length) throw new Error(`Air Quality API tidak mengembalikan data untuk ${st.name}`);
-        return {...st, hourly:data.hourly};
-      })),
-    ]);
-    const floodResults = floodSettled.filter(s=>s.status==='fulfilled').map(s=>s.value);
-    const aqResults = aqSettled.filter(s=>s.status==='fulfilled').map(s=>s.value);
-    const floodFailed = floodSettled.map((s,i)=>s.status==='rejected'?RIVER_STATIONS[i].name:null).filter(Boolean);
-    const aqFailed = aqSettled.map((s,i)=>s.status==='rejected'?RAIN_STATIONS[i].name:null).filter(Boolean);
-    if(!floodResults.length && !aqResults.length){
-      throw new Error(floodSettled[0]?.reason?.message || aqSettled[0]?.reason?.message || 'Semua stasiun gagal dimuat');
-    }
-    envData = {flood:floodResults, aq:aqResults, updated:new Date()};
-    envLoadState = 'loaded';
-    envLoadErrorMsg = '';
-    buildEnvironmentalPanel();
-    const failed = [...new Set([...floodFailed,...aqFailed])];
-    if(failed.length){
-      showToast(`⚠ Sebagian data lingkungan gagal dimuat untuk: ${failed.slice(0,3).join(', ')}${failed.length>3?', dll':''}`,'warn');
-    }else if(isManualRefresh){
-      showToast('✓ Data lingkungan diperbarui','ok');
-    }
-  }catch(e){
-    console.error('Environmental data error:',e);
-    envLoadState = 'error';
-    envLoadErrorMsg = e.message;
-    document.getElementById('envUpdated').textContent = 'Gagal memuat';
-    showToast('Gagal memuat data lingkungan: '+e.message,'err');
-  }
-}
-
-// Kategori indikatif PM2.5/PM10 (ambang umum WHO/US-AQI, disederhanakan)
-// — bukan perhitungan ISPU resmi KLHK, hanya untuk sinyal cepat di lapangan.
-function pm25Category(v){
-  if(v==null) return {label:'—',color:'var(--t3)'};
-  if(v<=15)  return {label:'Baik',color:'var(--green)'};
-  if(v<=35)  return {label:'Sedang',color:'var(--amber)'};
-  if(v<=55)  return {label:'Tidak Sehat (Sensitif)',color:'#FF8C42'};
-  if(v<=150) return {label:'Tidak Sehat',color:'var(--red)'};
-  return {label:'Sangat Tidak Sehat',color:'#B91C4C'};
-}
-function pm10Category(v){
-  if(v==null) return {label:'—',color:'var(--t3)'};
-  if(v<=50)  return {label:'Baik',color:'var(--green)'};
-  if(v<=100) return {label:'Sedang',color:'var(--amber)'};
-  if(v<=150) return {label:'Tidak Sehat (Sensitif)',color:'#FF8C42'};
-  if(v<=350) return {label:'Tidak Sehat',color:'var(--red)'};
-  return {label:'Sangat Tidak Sehat',color:'#B91C4C'};
-}
-
-// Shared "current value" readers — used by both the station-card grids and
-// the interactive map popups below, so a click on the map and a glance at
-// the cards always agree on which reading counts as "now".
-function dischargeInfoFor(stationName){
-  const st = envData.flood.find(s=>s.name===stationName);
-  if(!st) return null;
-  const d = st.daily;
-  const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-  const idx = d.time.indexOf(todayStr);
-  const i = idx>=0 ? idx : d.time.length-1;
-  return {
-    value: d.river_discharge[i],
-    isToday: idx>=0,
-    dateLabel: d.time[i],
-    mean:   d.river_discharge_mean   ? d.river_discharge_mean[i]   : null,
-    median: d.river_discharge_median ? d.river_discharge_median[i] : null,
-    min:    d.river_discharge_min    ? d.river_discharge_min[i]    : null,
-    max:    d.river_discharge_max    ? d.river_discharge_max[i]    : null,
-    p25:    d.river_discharge_p25    ? d.river_discharge_p25[i]    : null,
-    p75:    d.river_discharge_p75    ? d.river_discharge_p75[i]    : null,
-  };
-}
-// Classifies today's discharge against GloFAS's own 20-tahun climatology
-// (p25/p75) for that calendar day — a real, model-derived "is this normal
-// for the season" read, not a guess.
-function flowStatusFor(stationName){
-  const info = dischargeInfoFor(stationName);
-  if(!info || info.value==null || info.p25==null || info.p75==null) return null;
-  let label, color;
-  if(info.value < info.p25){ label='Di Bawah Normal'; color='var(--amber)'; }
-  else if(info.value > info.p75){ label='Di Atas Normal'; color='var(--red)'; }
-  else{ label='Normal'; color='var(--green)'; }
-  const pctOfMedian = (info.median!=null && info.median>0) ? Math.round((info.value/info.median)*100) : null;
-  return {...info, label, color, pctOfMedian};
-}
-// ─────────────────────────────────────────────────────────────
-// KEKERUHAN / TSS — PENTING: tidak ada API gratis & real-time untuk
-// turbidity atau TSS di titik sembarang (butuh sensor lapangan atau
-// pemrosesan citra satelit seperti indeks NDTI dari Sentinel-2, yang
-// perlu layanan berbayar/khusus, bukan panggilan fetch() sederhana).
-// Yang bisa kita berikan secara jujur adalah PROXY KUALITATIF dari dua
-// sinyal riil yang sudah kita punya: anomali debit (vs climatology
-// GloFAS) & curah hujan kumulatif 3 hari terakhir dari rain gauge
-// terdekat — keduanya adalah pendorong utama limpasan & sedimen
-// tersuspensi di lapangan. Ini BUKAN pengukuran, dan harus selalu
-// ditampilkan dengan label "estimasi/proxy", bukan sebagai angka pasti.
-// ─────────────────────────────────────────────────────────────
-function recentRainfallFor(stationName){
-  if(!rainData.stations || !rainData.stations.length) return null;
-  const rst = rainData.stations.find(s=>s.name===stationName);
-  if(!rst || !rst.daily || !rst.daily.precipitation_sum) return null;
-  const todayStr = rainData.todayStr || new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-  const idx = rst.daily.time.indexOf(todayStr);
-  const i = idx>=0 ? idx : rst.daily.time.length-1;
-  const start = Math.max(0, i-2);
-  const vals = rst.daily.precipitation_sum.slice(start, i+1).filter(v=>v!=null);
-  if(!vals.length) return null;
-  return vals.reduce((a,b)=>a+b, 0); // mm, kumulatif ~3 hari termasuk hari ini
-}
-function turbidityProxyFor(stationName){
-  const flow = flowStatusFor(stationName);
-  const rain3d = recentRainfallFor(stationName);
-  if(!flow && rain3d==null) return null;
-  const highRain = rain3d!=null && rain3d>=30;
-  const modRain  = rain3d!=null && rain3d>=10;
-  const highFlow = flow && flow.value!=null && flow.p75!=null && flow.value>flow.p75;
-  const lowFlow  = flow && flow.value!=null && flow.p25!=null && flow.value<flow.p25;
-  const rainTxt = rain3d!=null ? `~${rain3d.toFixed(0)} mm hujan/3 hari` : 'data hujan tak tersedia';
-  let level,label,color,desc;
-  if(highRain && highFlow){
-    level='high'; label='Berpotensi Keruh (Tinggi)'; color='var(--red)';
-    desc=`${rainTxt} + debit di atas normal musiman — limpasan permukaan tinggi biasanya membawa banyak sedimen tersuspensi.`;
-  }else if(highRain || highFlow){
-    level='medium'; label='Berpotensi Keruh (Sedang)'; color='var(--amber)';
-    desc=`${highRain?rainTxt:'Debit di atas normal musiman'} — waspadai peningkatan sedimen dibanding kondisi biasa.`;
-  }else if(lowFlow && !modRain){
-    level='low'; label='Berpotensi Jernih'; color='var(--green)';
-    desc=`Debit di bawah normal musiman & minim hujan (${rainTxt}) — dominan aliran dasar, sedimen tersuspensi biasanya rendah.`;
-  }else{
-    level='normal'; label='Normal'; color='var(--t2)';
-    desc=`Debit & curah hujan dalam rentang biasa (${rainTxt}).`;
-  }
-  return {level, label, color, desc, rain3d};
-}
-
-function aqNowValues(st){
-  if(!st || !st.hourly) return {pm25:null, pm10:null};
-  const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-  const nowIdx = st.hourly.time.findIndex(t=>t.startsWith(todayStr));
-  const pm25 = nowIdx>=0 ? st.hourly.pm2_5[nowIdx] : null;
-  const pm10 = nowIdx>=0 ? st.hourly.pm10[nowIdx] : null;
-  return {pm25, pm10};
-}
-
-function buildEnvironmentalPanel(){
-  const upd = document.getElementById('envUpdated');
-  if(upd) upd.textContent = envData.updated ? 'Diperbarui '+envData.updated.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WITA' : '';
-
-  buildEnvKpiRow();
-  buildFloodChartAndCards();
-  buildAqChartAndCards();
-}
-
-function buildEnvKpiRow(){
-  const row = document.getElementById('envKpiRow');
-  if(!row) return;
-  const kpis = [];
-
-  if(envData.flood.length){
-    const latest = envData.flood.map(st=>{
-      const idx = st.daily.time.length - st.daily.river_discharge.filter(v=>v==null).length - 1;
-      return st.daily.river_discharge[Math.max(0,idx)];
-    }).filter(v=>v!=null);
-    const avgDischarge = latest.length ? (latest.reduce((a,b)=>a+b,0)/latest.length) : null;
-    kpis.push(`<div class="rain-kpi"><div class="rain-kpi-n">${avgDischarge!=null?avgDischarge.toFixed(1):'—'}</div><div class="rain-kpi-l">Rata² Debit (m³/s)</div></div>`);
-  }
-  if(envData.aq.length){
-    const nowVals = envData.aq.map(st=>{
-      const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-      const nowIdx = st.hourly.time.findIndex(t=>t.startsWith(todayStr));
-      return nowIdx>=0 ? st.hourly.pm2_5[nowIdx] : null;
-    }).filter(v=>v!=null);
-    const maxPM25 = nowVals.length ? Math.max(...nowVals) : null;
-    const cat = pm25Category(maxPM25);
-    kpis.push(`<div class="rain-kpi"><div class="rain-kpi-n" style="color:${cat.color}">${maxPM25!=null?maxPM25.toFixed(0):'—'}</div><div class="rain-kpi-l">PM2.5 Tertinggi (µg/m³) — ${escapeHtml(cat.label)}</div></div>`);
-  }
-  kpis.push(`<div class="rain-kpi"><div class="rain-kpi-n">${RAIN_STATIONS.length}</div><div class="rain-kpi-l">Titik Dipantau</div></div>`);
-  row.innerHTML = kpis.join('');
-}
-
-function buildFloodChartAndCards(){
-  const cardEl = document.getElementById('envFloodInsightCard');
-  const bodyEl = document.getElementById('envFloodInsightBody');
-  const stationsEl = document.getElementById('envFloodStations');
-  if(!envData.flood.length){
-    if(stationsEl) stationsEl.innerHTML = `<div class="bmkg-empty">Data debit sungai belum tersedia${envLoadErrorMsg?': '+escapeHtml(envLoadErrorMsg):''}.</div>`;
-    if(cardEl) cardEl.style.display = 'none';
-    return;
-  }
-  const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-  const labels = envData.flood[0].daily.time;
-  const todayIdx = labels.indexOf(todayStr);
-
-  const colors = ['#3B9EFF','#00E5C8','#A78BFA','#FFB730','#34D399'];
-  const datasets = envData.flood.map((st,i)=>{
-    const riverName = riverShortName(st.name);
-    return {
-      label: riverName ? `${st.name} — ${riverName}` : st.name,
-      data: st.daily.river_discharge,
-      borderColor: colors[i%colors.length],
-      backgroundColor: 'transparent',
-      borderWidth: 2,
-      pointRadius: 0,
-      tension: .3,
-      segment:{ borderDash: ctx => (todayIdx>=0 && ctx.p1DataIndex>todayIdx) ? [5,4] : undefined },
-    };
-  });
-
-  if(charts.flood) charts.flood.destroy();
-  const ctxEl = document.getElementById('chartFlood');
-  if(ctxEl){
-    charts.flood = new Chart(ctxEl, {
-      type:'line',
-      data:{ labels: labels.map(d=>d.slice(5)), datasets },
-      options:{
-        responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{labels:{color:CT().leg,boxWidth:10,font:{size:10}}}, datalabels:{display:false} },
-        scales:{
-          x:{ ticks:{color:CT().tick,font:{size:9},maxRotation:0,autoSkip:true,maxTicksLimit:12}, grid:{color:CT().grid} },
-          y:{ ticks:{color:CT().tick,font:{size:9}}, grid:{color:CT().grid}, title:{display:true,text:'m³/s',color:CT().tick,font:{size:9}} },
-        },
-      },
-    });
-  }
-
-  // Insight: rata² 3 hari terakhir vs proyeksi 3 hari ke depan
-  if(cardEl && bodyEl){
-    const lines = [];
-    envData.flood.forEach(st=>{
-      if(todayIdx<0) return;
-      const past = st.daily.river_discharge.slice(Math.max(0,todayIdx-3), todayIdx).filter(v=>v!=null);
-      const future = st.daily.river_discharge.slice(todayIdx, todayIdx+3).filter(v=>v!=null);
-      if(!past.length || !future.length) return;
-      const avgPast = past.reduce((a,b)=>a+b,0)/past.length;
-      const avgFuture = future.reduce((a,b)=>a+b,0)/future.length;
-      const pctChange = avgPast>0 ? ((avgFuture-avgPast)/avgPast)*100 : 0;
-      if(pctChange>20){
-        lines.push(`🌊 <b>${escapeHtml(st.name)}</b>: debit sungai terdekat diproyeksikan <b style="color:var(--amber)">naik ${pctChange.toFixed(0)}%</b> dalam 3 hari ke depan (${avgPast.toFixed(1)} → ${avgFuture.toFixed(1)} m³/s) — waspadai potensi limpasan tambahan ke pit di sekitar area ini.`);
-      }else if(pctChange<-20){
-        lines.push(`📉 ${escapeHtml(st.name)}: debit diproyeksikan turun ${Math.abs(pctChange).toFixed(0)}% (${avgPast.toFixed(1)} → ${avgFuture.toFixed(1)} m³/s).`);
-      }
-    });
-    if(lines.length){
-      cardEl.style.display = '';
-      bodyEl.innerHTML = lines.map(l=>`<div style="margin-bottom:6px">${l}</div>`).join('');
-    }else{
-      cardEl.style.display = 'none';
-    }
-  }
-
-  // Station cards
-  if(stationsEl){
-    stationsEl.innerHTML = envData.flood.map(st=>{
-      const idx = todayIdx>=0 ? todayIdx : st.daily.time.length-1;
-      const val = st.daily.river_discharge[idx];
-      const riverLbl = riverLabelFor(st.name);
-      const riverSub = riverLbl ? `Sungai: <b style="color:var(--t2)">${escapeHtml(riverLbl)}</b>`
-        : riversLoadState==='error' ? `<span style="color:var(--red)">Gagal identifikasi sungai (OSM): ${escapeHtml(riversLoadError)}</span>`
-        : `Mengidentifikasi sungai terdekat (OSM)...`;
-      const flow = flowStatusFor(st.name);
-      const turb = turbidityProxyFor(st.name);
-      const flowBadge = flow ? `<span style="color:${flow.color};font-weight:700">${escapeHtml(flow.label)}</span>${flow.pctOfMedian!=null?` <span style="color:var(--t3)">(${flow.pctOfMedian}% median)</span>`:''}` : '';
-      const turbBadge = turb ? `<span style="color:${turb.color};font-weight:700">💧 ${escapeHtml(turb.label)}</span>` : '';
-      return `<div class="rain-station">
-        <div style="font-size:22px">🌊</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:12px;font-weight:700;color:var(--t1)">${escapeHtml(st.name)}</div>
-          <div style="font-size:9.5px;color:var(--t3)">${riverSub}</div>
-          <div style="font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--blue);margin-top:2px">${val!=null?val.toFixed(2):'—'} m³/s</div>
-          ${flowBadge?`<div style="font-size:9.5px;margin-top:3px">${flowBadge}</div>`:''}
-          ${turbBadge?`<div style="font-size:9.5px;margin-top:2px">${turbBadge}</div>`:''}
-        </div>
-      </div>`;
-    }).join('');
-  }
-}
-
-function buildAqChartAndCards(){
-  const stationsEl = document.getElementById('envAQStations');
-  if(!envData.aq.length){
-    if(stationsEl) stationsEl.innerHTML = `<div class="bmkg-empty">Data kualitas udara belum tersedia${envLoadErrorMsg?': '+escapeHtml(envLoadErrorMsg):''}.</div>`;
-    return;
-  }
-  const labels = envData.aq[0].hourly.time;
-  const nowStr = new Date().toISOString().slice(0,13); // yyyy-mm-ddThh, rough "now" marker (server tz agnostic)
-
-  const colors = ['#FFB730','#FF4F4F'];
-  // Show only the first station's PM2.5 + PM10 in detail on the main chart
-  // (multi-station × 2-pollutant would be too dense to read); per-station
-  // numbers are still all visible in the cards below.
-  const primary = envData.aq[0];
-  const datasets = [
-    { label:`PM2.5 — ${primary.name}`, data:primary.hourly.pm2_5, borderColor:colors[0], backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:.3 },
-    { label:`PM10 — ${primary.name}`, data:primary.hourly.pm10, borderColor:colors[1], backgroundColor:'transparent', borderWidth:2, pointRadius:0, tension:.3 },
-  ];
-
-  if(charts.aq) charts.aq.destroy();
-  const ctxEl = document.getElementById('chartAQ');
-  if(ctxEl){
-    charts.aq = new Chart(ctxEl, {
-      type:'line',
-      data:{ labels: labels.map(t=>t.slice(5,16).replace('T',' ')), datasets },
-      options:{
-        responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{labels:{color:CT().leg,boxWidth:10,font:{size:10}}}, datalabels:{display:false} },
-        scales:{
-          x:{ ticks:{color:CT().tick,font:{size:9},maxRotation:0,autoSkip:true,maxTicksLimit:10}, grid:{color:CT().grid} },
-          y:{ ticks:{color:CT().tick,font:{size:9}}, grid:{color:CT().grid}, title:{display:true,text:'µg/m³',color:CT().tick,font:{size:9}} },
-        },
-      },
-    });
-  }
-
-  if(stationsEl){
-    const todayStr = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
-    stationsEl.innerHTML = envData.aq.map(st=>{
-      const nowIdx = st.hourly.time.findIndex(t=>t.startsWith(todayStr));
-      const pm25 = nowIdx>=0 ? st.hourly.pm2_5[nowIdx] : null;
-      const pm10 = nowIdx>=0 ? st.hourly.pm10[nowIdx] : null;
-      const cat = pm25Category(pm25);
-      return `<div class="rain-station">
-        <div style="font-size:22px">💨</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:12px;font-weight:700;color:var(--t1)">${escapeHtml(st.name)}</div>
-          <div style="font-size:9.5px;color:var(--t3)">PM2.5: <b style="color:var(--t1)">${pm25!=null?pm25.toFixed(1):'—'}</b> · PM10: <b style="color:var(--t1)">${pm10!=null?pm10.toFixed(1):'—'}</b> µg/m³</div>
-          <div style="font-size:10.5px;font-weight:700;margin-top:2px;color:${cat.color}">${escapeHtml(cat.label)}</div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-}
-
-// ─────────────────────────────────────────────────────────────
-// LINGKUNGAN — PETA SUNGAI (real OSM rivers within the IUPK working area)
-// Shows the IUPK boundary, every fetched river segment (faint blue), and
-// for each pit: a highlighted (cyan) copy of its matched river plus a
-// dashed connector line from the pit to the nearest point on that river,
-// so it's visually obvious which real river is being analyzed instead of
-// just trusting an opaque model pick.
-// ─────────────────────────────────────────────────────────────
-let envRiverMap = null;
-let envRiverMapLayers = {rivers:[], stations:[]};
-
-function riverPopupHtml(st, m){
-  const info = dischargeInfoFor(st.name);
-  const flow = flowStatusFor(st.name);
-  const turb = turbidityProxyFor(st.name);
-  const riverName = m ? (m.river.name || 'Sungai tanpa nama (OSM)') : null;
-  const valueHtml = info && info.value!=null
-    ? `<div style="font-size:18px;font-weight:800;color:var(--blue);font-family:'JetBrains Mono',monospace;margin:4px 0">${info.value.toFixed(2)} m³/s</div>
-       <div style="font-size:10px;color:var(--t3)">${info.isToday?'Debit hari ini':'Data terakhir tersedia ('+escapeHtml(info.dateLabel)+')'}</div>`
-    : `<div style="font-size:11px;color:var(--t3);margin-top:4px">Data debit belum tersedia — coba Muat Ulang di panel Lingkungan.</div>`;
-  const flowHtml = flow
-    ? `<div style="font-size:11px;font-weight:700;margin-top:6px;color:${flow.color}">${escapeHtml(flow.label)}${flow.pctOfMedian!=null?` (${flow.pctOfMedian}% median musiman)`:''}</div>`
-    : '';
-  const turbHtml = turb
-    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(var(--ln),.08)">
-         <div style="font-size:10px;color:var(--t3)">💧 Estimasi Kekeruhan (proxy)</div>
-         <div style="font-size:11.5px;font-weight:700;color:${turb.color}">${escapeHtml(turb.label)}</div>
-         <div style="font-size:9.5px;color:var(--t3);margin-top:2px;line-height:1.4">${escapeHtml(turb.desc)}</div>
-       </div>`
-    : '';
-  return `<div style="min-width:210px">
-    <b style="color:var(--t1)">${escapeHtml(st.name)}</b><br>
-    ${riverName ? `Sungai: <b>${escapeHtml(riverName)}</b> ${m?`<span style="color:var(--t3)">(~${m.distKm.toFixed(2)} km)</span>`:''}` : '<span style="color:var(--t3)">Belum ada sungai yang cocok</span>'}
-    ${valueHtml}
-    ${flowHtml}
-    ${turbHtml}
-  </div>`;
-}
-
-function initEnvRiverMap(){
-  if(envRiverMap || !document.getElementById('envRiverMap')) return;
-  envRiverMap = L.map('envRiverMap',{zoomControl:true, attributionControl:false, renderer:L.canvas({padding:0.5})}).setView(IUPK_BOUNDARY.c, 11);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:18}).addTo(envRiverMap);
-  L.polygon(IUPK_BOUNDARY.ring,{color:'#FFB730',weight:2,fillColor:'#FFB730',fillOpacity:.04,dashArray:'4,4'})
-    .addTo(envRiverMap).bindTooltip(`${IUPK_BOUNDARY.name} · ${IUPK_BOUNDARY.areaHa.toLocaleString('id-ID')} ha`,{sticky:true});
-  envRiverMap.fitBounds(IUPK_BOUNDARY.ring, {padding:[16,16]});
-  renderRiversOnEnvMap();
-}
-
-function renderRiversOnEnvMap(){
-  if(!envRiverMap) return;
-  const statusEl = document.getElementById('envRiverMapStatus');
-  envRiverMapLayers.rivers.forEach(l=>envRiverMap.removeLayer(l));
-  envRiverMapLayers.rivers = [];
-  envRiverMapLayers.stations.forEach(l=>envRiverMap.removeLayer(l));
-  envRiverMapLayers.stations = [];
-
-  if(riversLoadState==='loading' || riversLoadState==='idle'){
-    if(statusEl) statusEl.textContent = 'Memuat data sungai dari OpenStreetMap (Overpass API)...';
-    return;
-  }
-  if(riversLoadState==='error'){
-    if(statusEl) statusEl.innerHTML = `<span style="color:var(--red)">⚠ Gagal memuat sungai dari OSM: ${escapeHtml(riversLoadError)}. <a href="#" onclick="event.preventDefault();riversLoadState='idle';loadNearbyRivers().then(renderRiversOnEnvMap);" style="color:var(--blue)">Coba lagi</a></span>`;
-    return;
-  }
-  // riversLoadState === 'loaded'
-  RIVERS.forEach(riv=>{
-    const line = L.polyline(riv.coords, {color:'#3B9EFF', weight:1.5, opacity:.4}).addTo(envRiverMap);
-    const label = riv.name || 'Sungai tanpa nama (OSM)';
-    line.bindTooltip(label, {sticky:true});
-    line.bindPopup(()=>{
-      const nearestStMatch = RIVER_STATIONS
-        .map(st=>({st, m:RIVER_MATCH[st.name]}))
-        .filter(x=>x.m && x.m.river.id===riv.id)[0];
-      if(nearestStMatch) return riverPopupHtml(nearestStMatch.st, nearestStMatch.m);
-      return `<b>${escapeHtml(label)}</b><br><span style="color:var(--t3);font-size:11px">Tidak ada pit yang dipantau langsung di ruas sungai ini — data debit hanya tersedia untuk sungai yang tersorot cyan (dicocokkan ke titik pit).</span>`;
-    });
-    line.on('mouseover', ()=>line.setStyle({weight:2.5, opacity:.7}));
-    line.on('mouseout', ()=>line.setStyle({weight:1.5, opacity:.4}));
-    envRiverMapLayers.rivers.push(line);
-  });
-  let namedCount = 0;
-  RIVER_STATIONS.forEach(st=>{
-    const m = RIVER_MATCH[st.name];
-    const marker = L.circleMarker([st.lat,st.lng],{radius:7,color:'#A78BFA',fillColor:'#A78BFA',fillOpacity:.95,weight:2}).addTo(envRiverMap);
-    marker.bindPopup(()=>riverPopupHtml(st, m));
-    marker.bindTooltip(st.name);
-    envRiverMapLayers.stations.push(marker);
-    if(m){
-      if(m.river.name) namedCount++;
-      const hl = L.polyline(m.river.coords, {color:'#00D4FF', weight:4, opacity:.9}).addTo(envRiverMap);
-      hl.bindPopup(()=>riverPopupHtml(st, m));
-      hl.on('mouseover', ()=>hl.setStyle({weight:6, opacity:1}));
-      hl.on('mouseout', ()=>hl.setStyle({weight:4, opacity:.9}));
-      envRiverMapLayers.rivers.push(hl);
-      const connector = L.polyline([[st.lat,st.lng],[m.lat,m.lng]], {color:'#00D4FF', weight:1.5, dashArray:'3,4', opacity:.85}).addTo(envRiverMap);
-      envRiverMapLayers.rivers.push(connector);
-    }
-  });
-  if(statusEl){
-    statusEl.textContent = `${RIVERS.length} ruas sungai dimuat dari OpenStreetMap di sekitar wilayah kerja · ${namedCount}/${RIVER_STATIONS.length} pit cocok ke sungai bernama (sisanya ke anak sungai tanpa nama di OSM, tetap ditandai di peta).`;
-  }
-}
-
-// ─────────────────────────────────────────────────────────────
-// LINGKUNGAN — PETA PILIH LOKASI KUALITAS UDARA
-// Klik titik pantau tetap (pit/rain gauge, sudah punya data) untuk
-// menampilkannya di chart utama, ATAU klik area kosong mana pun di
-// dalam batas IUPK untuk mengambil estimasi PM2.5/PM10 baru tepat di
-// titik itu (Open-Meteo Air Quality API menerima lat/lon bebas).
-// ─────────────────────────────────────────────────────────────
-let envAqMap = null;
-let envAqMapLayers = {stations:[], picked:null};
-
-function initEnvAqMap(){
-  if(envAqMap || !document.getElementById('envAqMap')) return;
-  envAqMap = L.map('envAqMap',{zoomControl:true, attributionControl:false, renderer:L.canvas({padding:0.5})}).setView(IUPK_BOUNDARY.c, 11);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:18}).addTo(envAqMap);
-  L.polygon(IUPK_BOUNDARY.ring,{color:'#FFB730',weight:2,fillColor:'#FFB730',fillOpacity:.04,dashArray:'4,4'})
-    .addTo(envAqMap).bindTooltip(`${IUPK_BOUNDARY.name} — klik di dalam garis ini untuk memilih lokasi`,{sticky:true});
-  envAqMap.fitBounds(IUPK_BOUNDARY.ring, {padding:[16,16]});
-  RAIN_STATIONS.forEach(st=>{
-    const isPit = st.type==='pit';
-    const marker = L.circleMarker([st.lat,st.lng],{radius:7,color:isPit?'#A78BFA':'#34D399',fillColor:isPit?'#A78BFA':'#34D399',fillOpacity:.9,weight:2}).addTo(envAqMap);
-    marker.bindTooltip(`${st.name} (klik untuk lihat)`);
-    marker.bindPopup(()=>aqPopupHtml(st.name, st));
-    marker.on('click', ()=>selectAqStation(st));
-    envAqMapLayers.stations.push(marker);
-  });
-  envAqMap.on('click', (e)=>{
-    if(!isPointInIUPK(e.latlng.lat, e.latlng.lng)){
-      showToast('Klik di dalam batas wilayah kerja (garis kuning putus-putus)','warn');
-      return;
-    }
-    pickCustomAqPoint(e.latlng.lat, e.latlng.lng);
-  });
-}
-
-// Live PM2.5/PM10 + kategori popup content for a station already present
-// in envData.aq (by name). Pass a fallback label for points not yet loaded.
-function aqPopupHtml(name, fallbackMeta){
-  const st = envData.aq.find(s=>s.name===name || (fallbackMeta && s.lat===fallbackMeta.lat && s.lng===fallbackMeta.lng));
-  if(!st){
-    return `<div style="min-width:170px"><b style="color:var(--t1)">${escapeHtml(name)}</b><br><span style="font-size:11px;color:var(--t3)">Memuat data kualitas udara...</span></div>`;
-  }
-  const {pm25, pm10} = aqNowValues(st);
-  const cat = pm25Category(pm25);
-  return `<div style="min-width:190px">
-    <b style="color:var(--t1)">${escapeHtml(st.name)}</b>
-    <div style="font-size:11px;color:var(--t3);margin-top:4px">PM2.5: <b style="color:var(--t1)">${pm25!=null?pm25.toFixed(1):'—'}</b> µg/m³ · PM10: <b style="color:var(--t1)">${pm10!=null?pm10.toFixed(1):'—'}</b> µg/m³</div>
-    <div style="font-size:12px;font-weight:700;margin-top:4px;color:${cat.color}">${escapeHtml(cat.label)}</div>
-  </div>`;
-}
-
-function selectAqStation(st){
-  const idx = envData.aq.findIndex(s=>s.name===st.name);
-  const statusEl = document.getElementById('envAqMapStatus');
-  if(idx<0){
-    if(statusEl) statusEl.innerHTML = `<span style="color:var(--amber)">Data untuk ${escapeHtml(st.name)} belum tersedia — coba Muat Ulang.</span>`;
-    return;
-  }
-  // Move to front so buildAqChartAndCards' "primary station" logic uses it for the main chart.
-  const [sel] = envData.aq.splice(idx,1);
-  envData.aq = envData.aq.filter(s=>!s.custom); // drop any leftover custom-point pick
-  envData.aq.unshift(sel);
-  buildAqChartAndCards();
-  if(envAqMapLayers.picked){ envAqMap.removeLayer(envAqMapLayers.picked); envAqMapLayers.picked=null; }
-  if(statusEl) statusEl.innerHTML = `Menampilkan: <b>${escapeHtml(st.name)}</b> (titik pantau tetap)`;
-  showToast(`✓ Menampilkan kualitas udara: ${st.name}`,'ok');
-}
-
-async function pickCustomAqPoint(lat,lng){
-  const statusEl = document.getElementById('envAqMapStatus');
-  if(statusEl) statusEl.textContent = `Mengambil data kualitas udara untuk (${lat.toFixed(4)}, ${lng.toFixed(4)})...`;
-  if(envAqMapLayers.picked) envAqMap.removeLayer(envAqMapLayers.picked);
-  const pointName = `Titik pilihan (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-  envAqMapLayers.picked = L.circleMarker([lat,lng],{radius:8,color:'#00D4FF',fillColor:'#00D4FF',fillOpacity:.9,weight:2}).addTo(envAqMap);
-  envAqMapLayers.picked.bindPopup(`<div style="min-width:170px"><b style="color:var(--t1)">Titik pilihan</b><br><span style="font-size:11px;color:var(--t3)">Memuat data kualitas udara...</span></div>`).openPopup();
-  try{
-    const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&hourly=pm2_5,pm10&timezone=Asia%2FMakassar&past_days=2&forecast_days=3`;
-    const r = await fetch(url);
-    const data = await r.json();
-    if(!r.ok || data.error || !data.hourly || !data.hourly.time || !data.hourly.time.length) throw new Error(data.reason || `HTTP ${r.status}`);
-    const custom = {name:pointName, lat, lng, hourly:data.hourly, custom:true};
-    envData.aq = [custom, ...envData.aq.filter(s=>!s.custom)];
-    buildAqChartAndCards();
-    envAqMapLayers.picked.setPopupContent(aqPopupHtml(pointName)).openPopup();
-    if(statusEl) statusEl.innerHTML = `Menampilkan titik pilihan: <b>(${lat.toFixed(4)}, ${lng.toFixed(4)})</b>`;
-    showToast('✓ Data kualitas udara titik terpilih dimuat','ok');
-  }catch(e){
-    console.error('Custom AQ point error:', e);
-    envAqMapLayers.picked.setPopupContent(`<div style="min-width:170px"><b style="color:var(--red)">Gagal memuat data</b><br><span style="font-size:11px;color:var(--t3)">${escapeHtml(e.message)}</span></div>`);
-    if(statusEl) statusEl.innerHTML = `<span style="color:var(--red)">Gagal memuat data titik ini: ${escapeHtml(e.message)}</span>`;
-    showToast('Gagal memuat data kualitas udara titik ini: '+e.message,'err');
-  }
-}
-
-
-// UTM→WGS84) dengan model elevasi Open-Meteo (DEM 90m), untuk
-// menangkap kesalahan input koordinat/elevasi lebih awal.
-// ─────────────────────────────────────────────────────────────
-async function verifyStationElevations(){
-  const resultEl = document.getElementById('elevVerifyResult');
-  if(!resultEl) return;
-  resultEl.innerHTML = `<div style="font-size:11px;color:var(--t3)">Memeriksa elevasi via Open-Meteo...</div>`;
-  try{
-    const lats = RAIN_STATIONS.map(s=>s.lat).join(',');
-    const lngs = RAIN_STATIONS.map(s=>s.lng).join(',');
-    const url = `https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lngs}`;
-    const r = await fetch(url);
-    const data = await r.json();
-    if(!r.ok || !data.elevation) throw new Error('Respons tidak valid dari Open-Meteo Elevation API');
-    const rows = RAIN_STATIONS.map((st,i)=>{
-      const modelElev = data.elevation[i];
-      const diff = modelElev - st.elev;
-      const flag = Math.abs(diff) > 15 ? 'var(--red)' : Math.abs(diff) > 5 ? 'var(--amber)' : 'var(--green)';
-      return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(var(--ln),.04);font-size:11px">
-        <span style="color:var(--t2)">${escapeHtml(st.name)}</span>
-        <span style="font-family:'JetBrains Mono',monospace;color:${flag}">manual ${st.elev.toFixed(1)}m · DEM ${modelElev.toFixed(1)}m · Δ${diff>0?'+':''}${diff.toFixed(1)}m</span>
-      </div>`;
-    }).join('');
-    resultEl.innerHTML = `<div style="margin-top:8px">${rows}</div><div style="font-size:9px;color:var(--t3);margin-top:6px">DEM Open-Meteo resolusi ~90m — selisih kecil (±5m) wajar karena perbedaan resolusi model vs pengukuran lapangan. Selisih besar (&gt;15m, merah) sebaiknya dicek ulang koordinat/konversi UTM-nya.</div>`;
-  }catch(e){
-    console.error('Elevation verify error:',e);
-    resultEl.innerHTML = `<div style="font-size:11px;color:var(--red)">⚠ Gagal memeriksa elevasi: ${escapeHtml(e.message)}</div>`;
-  }
-}
-
 // Simple flood/overflow-risk heuristic combining forecast rainfall
 // intensity with how many pits are already in a fragile state (overflow
 // or lumpur). This is intentionally transparent (no black-box model) so
@@ -5823,7 +4804,6 @@ function buildRainfallPanel(){
     insightEl.innerHTML = rows.map((r,i)=> i===0? r : `<div style="padding:4px 0;border-bottom:1px dashed rgba(var(--ln),.05)">${r}</div>`).join('');
     insightCard.style.display = '';
   }
-  buildRainElevCorrelationStat();
 
   const allTimes = split[0]?.daily?.time||[];
   const todayIdx = allTimes.indexOf(todayStr);
@@ -5921,8 +4901,6 @@ function buildRainfallPanel(){
 
   forceReflow(document.querySelector('#panel-rainfall .rain-scroll'));
   recomputeDerivedRisk(); // refine composite risk scores now real rainfall forecast is available
-  buildCorrelationCard();
-  buildRainElevCorrelationStat();
   buildRainOutlook();
   refreshRainGaugePopups();
   // Risk scores / anomaly flags / pump-effectiveness just changed — refresh
@@ -6051,58 +5029,9 @@ function buildRainOutlook(){
     }).join('') + `</div>`;
 }
 
-function buildRainElevCorrelationStat(){
-  const el = document.getElementById('rainElevCorrStat');
-  if(!el) return;
-  if(!DATA.length || !rainData.stations){ el.innerHTML=''; return; }
-  const stationForecast = getStationForecastMap();
-  const result = computeRainElevCrossCorrelation(DATA, stationForecast);
-  if(!result){ el.innerHTML = '<div style="font-size:11px;color:var(--t3)">Data belum cukup untuk menghitung korelasi.</div>'; return; }
-  const strength = Math.abs(result.r)>0.5?'Kuat':Math.abs(result.r)>0.25?'Sedang':'Lemah';
-  const direction = result.r>0.05?'positif (pit dekat stasiun basah cenderung naik lebih cepat)':result.r<-0.05?'negatif (tidak seperti dugaan — pit dekat stasiun basah justru cenderung turun)':'nyaris tidak ada korelasi terlihat';
-  el.innerHTML = `<div style="background:var(--bg3);border-radius:var(--r);padding:10px 12px;font-size:11.5px;color:var(--t2);line-height:1.6">
-    <b style="color:var(--t1)">Korelasi lintas-pit (cross-sectional):</b> r = <b style="color:${Math.abs(result.r)>0.25?'var(--purple)':'var(--t3)'}">${result.r.toFixed(2)}</b> (${strength}, n=${result.n} pit) — ${direction}.
-    <div style="font-size:9.5px;color:var(--t3);margin-top:4px">ℹ️ Ini membandingkan seluruh pit pada satu titik waktu (bukan riwayat per-pit), karena data prakiraan hujan hanya tersedia untuk ~7 hari — jadi ini menjawab "apakah pit di dekat area lebih basah cenderung naik lebih cepat saat ini", bukan riwayat sebab-akibat jangka panjang.</div>
-  </div>`;
-}
 
-function buildCorrelationCard(){
-  const card = document.getElementById('correlationCard');
-  const body = document.getElementById('correlationBody');
-  if(!card||!body) return;
-  if(!DATA.length || !rainData.stations){
-    card.style.display='none';
-    return;
-  }
-  const stationForecast = getStationForecastMap();
-  const maxStationForecast = Math.max(...Object.values(stationForecast),1);
 
-  const candidates = DATA.filter(d=>d._nearestStation && d._elev!==null).map(d=>{
-    const stationMm = stationForecast[d._nearestStation.name]||0;
-    const wetnessScore = stationMm/maxStationForecast; // 0..1
-    const trendScore = d._trend==='rising'?1:d._trend==='stable'?0.4:0;
-    const alreadyFragile = (d._sk==='overflow'||d._sk==='lumpur')?1:0;
-    const score = wetnessScore*0.5 + trendScore*0.3 + alreadyFragile*0.2;
-    return {d, stationMm, score};
-  }).sort((a,b)=>b.score-a.score).slice(0,6);
 
-  if(!candidates.length){
-    card.style.display='none';
-    return;
-  }
-  card.style.display='';
-  body.innerHTML = candidates.map(({d,stationMm,score})=>{
-    const idx = DATA.indexOf(d);
-    const level = score>0.6?{lbl:'Tinggi',col:'var(--red)'}:score>0.35?{lbl:'Sedang',col:'var(--amber)'}:{lbl:'Rendah',col:'var(--teal)'};
-    return `<div class="risk-item" onclick="showDetail(${idx})" style="cursor:pointer">
-      <span class="ri-badge" style="background:${level.col}22;color:${level.col}">${level.lbl}</span>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:12px;font-weight:700">${escapeHtml(d['Pit'])}</div>
-        <div style="font-size:10px;color:var(--t3)">Stasiun terdekat: ${escapeHtml(d._nearestStation.name)} (${d._nearestStation.distKm.toFixed(1)}km) · Prakiraan 7hr: ${stationMm.toFixed(0)}mm · Tren: ${d._trend==='rising'?'▲ Naik':d._trend==='falling'?'▼ Turun':'→ Stabil'}</div>
-      </div>
-    </div>`;
-  }).join('');
-}
 
 // ─────────────────────────────────────────────────────────────
 // TABS
@@ -6123,7 +5052,7 @@ if('IntersectionObserver' in window){
   });
 }
 
-const TAB_NAMES = ['dashboard','trend','map','table','analysis','rainfall','bmkg','environment'];
+const TAB_NAMES = ['dashboard','site','trend','map','table','analysis','rainfall','bmkg'];
 // Arrow-key navigation for the tablist, per the standard ARIA tabs pattern
 // (Left/Right move focus + activate; Home/End jump to the ends).
 function tabKeydown(e, name){
@@ -6218,16 +5147,6 @@ function goTab(name){
   if(name==='analysis'&&DATA.length){
     setTimeout(buildAnalysis,30);
   }
-  if(name==='environment'){
-    if(!envData.flood.length && !envData.aq.length) loadEnvironmental();
-    else setTimeout(buildEnvironmentalPanel,30); // rebuild: same 0×0-canvas-while-hidden issue as the rain/analysis tabs
-    setTimeout(()=>{
-      initEnvRiverMap();
-      initEnvAqMap();
-      if(envRiverMap) envRiverMap.invalidateSize();
-      if(envAqMap) envAqMap.invalidateSize();
-    },80);
-  }
 }
 
 function resizeAllCharts(){
@@ -6245,12 +5164,8 @@ function resizeRainCharts(){
 const CHART_REGISTRY = {
   weekly:      ()=>({chart:charts.weekly,      title:'Analisis per Minggu',                    sub:'Rata-rata elevasi dan jumlah pit overflow tiap periode'}),
   areaStatus:  ()=>({chart:charts.areaStatus,  title:'Komposisi Status per Area (%)',          sub:'Proporsi status dalam area itu sendiri, bukan jumlah mentah antar area'}),
-  elevDist:    ()=>({chart:charts.elevDist,    title:'Distribusi Skor Risiko',                 sub:'Jumlah pit per tingkat skor risiko (0-100)'}),
-  contractor:  ()=>({chart:charts.contractor,  title:'Rata-rata Skor Risiko per Kontraktor',   sub:'Skor risiko komposit (0-100), area-independent'}),
   rain:        ()=>({chart:charts.rain,        title:'Curah Hujan — Histori & Prakiraan',      sub:'Garis solid = tercatat, garis putus-putus = prakiraan'}),
   trendMain:   ()=>({chart:charts.trendMain,   title:'Tren Level Air — Riwayat Pengukuran',    sub:'Seluruh pit, data periode lengkap'}),
-  flood:       ()=>({chart:charts.flood,       title:'Debit Sungai Terdekat — Histori & Proyeksi', sub:'GloFAS (Global Flood Awareness System), resolusi ±5 km'}),
-  aq:          ()=>({chart:charts.aq,          title:'Kualitas Udara — PM2.5 & PM10',          sub:'48 jam terakhir + prakiraan, kategori indikatif'}),
 };
 
 let chartModalInstance = null;
@@ -6505,15 +5420,21 @@ function buildHero(){
       </div>
       <div class="hero-fresh${cached?' stale':''}" id="heroFresh" title="Waktu data terakhir dimuat"><i></i>${cached?'Data cache (offline)':'Diperbarui '+relTime(__lastBuildAt)}</div>
     </div>
+    <form class="hero-search" onsubmit="event.preventDefault();sitePickFromInput(this.q.value)">
+      <input name="q" type="search" list="pitList" placeholder="🔍 Cek elevasi lokasi… ketik nama pit" aria-label="Cari lokasi" autocomplete="off" onchange="sitePickFromInput(this.value)">
+      <button type="submit" class="hbtn pri">Lihat</button>
+    </form>
+    ${(()=>{ const f=DATA.filter(d=>isFavorite(d)); return f.length?`<div class="hero-prio"><span class="lbl">⭐ Lokasi saya:</span>${f.map(d=>`<button type="button" class="prio-chip" onclick="openSite(${DATA.indexOf(d)})">${escapeHtml(d['Pit'])} <span style="color:var(--t3);font-weight:500">${d._elev!==null?d._elev.toFixed(2)+' m':'—'}</span>${staleBadge(d)}</button>`).join('')}</div>`:''; })()}
     <div class="hero-stats">
       <button type="button" class="hs" onclick="filterByStatus('overflow')"><b style="color:var(--red)">${s.overflow.length}</b><span>Overflow</span></button>
       <button type="button" class="hs" onclick="goTab('analysis')"><b style="color:var(--amber)">${s.soon.length}</b><span>Menuju overflow ≤4 mgg</span></button>
       <button type="button" class="hs" onclick="goTab('trend');setTimeout(()=>setTrendView('rising'),60)"><b style="color:var(--blue)">${s.rising.length}</b><span>Elevasi naik</span></button>
       <button type="button" class="hs" onclick="filterByStatus('lumpur')"><b style="color:var(--purple)">${s.lumpur.length}</b><span>Lumpur</span></button>
       <button type="button" class="hs" onclick="filterByStatus('missing')"><b style="color:var(--t2)">${s.missing.length}</b><span>Data hilang</span></button>
+      <button type="button" class="hs" onclick="goTab('table')"><b style="color:var(--amber)">${DATA.filter(isStale).length}</b><span>Belum diukur &gt;${STALE_DAYS} hari</span></button>
     </div>
     ${s.prio.length?`<div class="hero-prio"><span class="lbl">Prioritas dicek dulu:</span>${s.prio.map(d=>
-      `<button type="button" class="prio-chip" onclick="showDetail(${DATA.indexOf(d)})">${escapeHtml(d['Pit'])}<em style="background:${riskCol(d._risk.score)}">${d._risk.score}</em></button>`).join('')}</div>`:''}
+      `<button type="button" class="prio-chip" onclick="openSite(${DATA.indexOf(d)})">${escapeHtml(d['Pit'])}<em style="background:${riskCol(d._risk.score)}">${d._risk.score}</em></button>`).join('')}</div>`:''}
     <div class="hero-acts">
       <button type="button" class="hbtn pri" onclick="openShare()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Bagikan ringkasan</button>
       <button type="button" class="hbtn" onclick="goTab('map')"><svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Lihat peta</button>
@@ -6588,14 +5509,14 @@ function shareWhatsApp(){
 document.getElementById('shareModal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeShare(); });
 
 // ── NAVIGASI BAWAH & MENU LAINNYA ────────────────────────────
-const MORE_TABS = ['analysis','rainfall','bmkg','environment'];
+const MORE_TABS = ['trend','analysis','rainfall','bmkg'];
 function syncBottomNav(name){
   document.querySelectorAll('#bnav .bn').forEach(b=>{
     const on = b.dataset.go===name || (b.dataset.go==='more' && MORE_TABS.includes(name));
     b.classList.toggle('on', on);
     b.setAttribute('aria-current', on?'page':'false');
   });
-  document.querySelectorAll('#moreSheet .more-it[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===name));
+  document.querySelectorAll('#moreSheet .more-it[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===name || (b.dataset.go==='bmkg' && name==='rainfall')));
 }
 function openMore(){ document.getElementById('moreSheet').classList.add('on'); }
 function closeMore(){ document.getElementById('moreSheet').classList.remove('on'); }
@@ -6619,8 +5540,9 @@ const isNarrow = ()=> window.matchMedia('(max-width:600px)').matches;
 function tourSteps(){
   return [
     {sel:'#heroCard', t:'Ringkasan dalam 10 detik', p:'Kartu ini menjawab "aman atau tidak?" — lampu status, jumlah pit yang perlu dicek, dan pit prioritas. Ketuk angka atau nama pit untuk melihat detailnya.'},
+    {sel:'#heroCard .hero-search', t:'Cek elevasi satu lokasi', p:'Ketik nama pit lalu tekan Lihat — langsung tampil elevasi terbaru, kapan diukur, dan grafik riwayat naik-turunnya.'},
     {sel:'#ribbon', t:'Angka utama', p:'Total pit, overflow, lumpur, dan elevasi ekstrem. Ketuk salah satu untuk langsung memfilter tabel.'},
-    {sel: isNarrow()?'#bnav':'#tabs', t:'Pindah tampilan', p: isNarrow()?'Beranda, Peta, Tren, dan Tabel ada di bawah. Menu lain (Analisis, Curah Hujan, BMKG, Lingkungan) ada di "Lainnya".':'Peta, tren air, tabel lengkap, analisis, curah hujan, prakiraan BMKG, dan data lingkungan — semua di sini.'},
+    {sel: isNarrow()?'#bnav':'#tabs', t:'Pindah tampilan', p: isNarrow()?'Beranda, Lokasi, Peta, dan Tabel ada di bawah. Tren, Analisis, dan Cuaca ada di "Lainnya".':'Lokasi (riwayat satu pit), peta, tren, tabel lengkap, analisis, dan cuaca — semua di sini.'},
     {sel:'#qjumpBtn', t:'Cari pit cepat', p:'Ketik nama pit untuk langsung membuka detailnya. Di komputer bisa juga tekan Ctrl+K.'},
     {sel:'#themeBtn', t:'Tema terang atau gelap', p:'Pilih tampilan yang paling nyaman di mata — terang untuk siang hari di kantor, gelap untuk malam atau ruang kontrol.'},
     {sel:'#syncBtn', t:'Data selalu terbaru', p:'Data dimuat ulang otomatis tiap 5 menit dari Google Sheets. Tekan tombol ini kalau ingin memuat sekarang juga.'},
@@ -6742,6 +5664,461 @@ document.addEventListener('keydown', e=>{
   };
 }
 syncThemeUi();
+
+// ═════════════════════════════════════════════════════════════
+// AQUAMIN v2 — fokus pada kebutuhan inti:
+// "elevasi terbaru di lokasi X + riwayat naik-turunnya"
+//   • Sheet LOG pengukuran (opsional) → riwayat per tanggal
+//   • Ambang batas waspada/overflow per pit → status otomatis
+//   • Penanda data basi (> STALE_DAYS hari tidak diukur)
+//   • Tab Lokasi: halaman detail satu pit + terdekat dari saya + ekspor
+//   • Peta: label elevasi & arah perubahan di marker, klik → Lokasi
+//   • Perubahan antar periode (semua pit)
+//   • Cuaca: BMKG + histori hujan dalam satu tab
+//   • PWA: bisa dipasang di HP
+// ═════════════════════════════════════════════════════════════
+
+const pitKey = s => String(s||'').trim().toLowerCase();
+let LOG = {};               // pitKey -> [{t:Date, v:number, by, note, photo}] urut naik
+let LOG_INFO = {state: LOG_SHEET_CSV ? 'idle' : 'off', rows:0, err:''};
+
+// ── Tanggal fleksibel (dd/mm/yyyy, m/d/yyyy, yyyy-mm-dd, + jam) ──
+function parseDateFlex(s, order){
+  if(s instanceof Date) return isNaN(s) ? null : s;
+  s = String(s||'').trim(); if(!s) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0), +(m[6]||0));
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?:,?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?)?/);
+  if(m){
+    let a=+m[1], b=+m[2], y=+m[3]; if(y<100) y+=2000;
+    let dmy;
+    if(a>12) dmy=true; else if(b>12) dmy=false; else dmy = (order||'dmy')==='dmy';
+    const day = dmy?a:b, mon = dmy?b:a;
+    return new Date(y, mon-1, day, +(m[4]||0), +(m[5]||0), +(m[6]||0));
+  }
+  const d = new Date(s); return isNaN(d) ? null : d;
+}
+const fmtTgl = t => t ? t.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const fmtTglJam = t => {
+  if(!t) return '—';
+  const hasTime = t.getHours()||t.getMinutes();
+  return fmtTgl(t) + (hasTime ? ' ' + t.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) : '');
+};
+function relDays(n){
+  if(n===null||n===undefined) return '';
+  if(n<1) return 'hari ini';
+  if(n<2) return 'kemarin';
+  return Math.floor(n)+' hari lalu';
+}
+
+// ── Sheet LOG ────────────────────────────────────────────────
+function normRow(r){ const o={}; for(const k in r) o[k.trim().toLowerCase()] = r[k]; return o; }
+function pickC(o, names){ for(const n of names){ if(o[n]!==undefined && String(o[n]).trim()!=='') return o[n]; } return ''; }
+function parseLogCsv(text){
+  const rows = Papa.parse(text,{header:true,skipEmptyLines:true}).data.map(normRow);
+  // urutan tanggal: cari bukti pertama (angka >12) di seluruh baris
+  let order = LOG_DATE_ORDER;
+  if(order==='auto'){
+    order='dmy';
+    for(const r of rows){
+      const m = String(pickC(r,['tanggal','tanggal pengukuran','waktu','timestamp','stempel waktu','date'])).match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.]/);
+      if(!m) continue;
+      if(+m[1]>12){ order='dmy'; break; }
+      if(+m[2]>12){ order='mdy'; break; }
+    }
+  }
+  const out = {}; let n=0;
+  rows.forEach(r=>{
+    const pit = pickC(r,['pit','lokasi','nama pit','nama lokasi','sump']);
+    const tRaw = pickC(r,['tanggal pengukuran','tanggal','waktu','date','timestamp','stempel waktu']);
+    const v = sanitizeElev(parseFlexNum(pickC(r,['elevasi','elevasi (m)','elevasi air','elevasi air (m)','elevation','level','tma','nilai'])));
+    const t = parseDateFlex(tRaw, order);
+    if(!pit || v===null || !t) return;
+    (out[pitKey(pit)] ||= []).push({
+      t, v,
+      by: pickC(r,['petugas','pic','nama petugas','nama','alamat email','email address','diukur oleh']),
+      note: pickC(r,['catatan','keterangan','note']),
+      photo: pickC(r,['foto','link foto','photo','dokumentasi'])
+    });
+    n++;
+  });
+  Object.values(out).forEach(a=>a.sort((x,y)=>x.t-y.t));
+  return {log:out, n};
+}
+async function loadLog(){
+  if(!LOG_SHEET_CSV) return;
+  LOG_INFO.state='loading';
+  try{
+    const r = await fetch(LOG_SHEET_CSV + (LOG_SHEET_CSV.includes('?')?'&':'?') + '_=' + Date.now());
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const text = await r.text();
+    if(/^\s*<(!doctype|html)/i.test(text)) throw new Error('Sheet log belum di-"Publish to web" sebagai CSV');
+    const {log, n} = parseLogCsv(text);
+    LOG = log; LOG_INFO = {state:'ok', rows:n, err:''};
+    try{ localStorage.setItem('aquamin_log_csv_v1', JSON.stringify({t:Date.now(), csv:text})); }catch(e){}
+  }catch(e){
+    console.warn('Log gagal dimuat:', e);
+    LOG_INFO = {state:'error', rows:0, err:e.message};
+    try{
+      const c = JSON.parse(localStorage.getItem('aquamin_log_csv_v1')||'null');
+      if(c && c.csv){ const {log,n} = parseLogCsv(c.csv); LOG = log; LOG_INFO.rows = n; LOG_INFO.state='cache'; }
+    }catch(_){}
+  }
+}
+const hasLog = d => !!(LOG[pitKey(d && d['Pit'])] && LOG[pitKey(d['Pit'])].length);
+const logOf = d => LOG[pitKey(d && d['Pit'])] || [];
+
+// ── Ambang per pit ───────────────────────────────────────────
+function pitThresholds(d){
+  const g = names => { for(const n of names){ const v = parseFlexNum(d[n]); if(v!==null) return v; } return null; };
+  return {
+    waspada: g(['Batas Waspada (m)','Batas Waspada','Elevasi Waspada','Elevasi Waspada (m)']),
+    overflow: g(['Batas Overflow (m)','Batas Overflow','Elevasi Overflow','Elevasi Overflow (m)','Elevasi Spillway','Elevasi Spillway (m)']),
+    target: g(['Target Elevasi (m)','Target Elevasi'])
+  };
+}
+
+// ── Elevasi terkini & tanggal ukur ───────────────────────────
+function sheetDate(d){ return parseDateFlex(d['Tanggal Update Terakhir']||d['Tanggal Update']||'', 'mdy'); }
+function currentReading(d){
+  const lg = logOf(d), last = lg[lg.length-1];
+  const sheetV = getLatestElev(d), sd = sheetDate(d);
+  if(last && (sheetV===null || !sd || last.t >= sd)) return {v:last.v, t:last.t, by:last.by, src:'log'};
+  return {v:sheetV, t:sd, by:'', src:'sheet'};
+}
+function ageDays(d){ const r = currentReading(d); return r.t ? (Date.now()-r.t)/864e5 : null; }
+function isStale(d){ const a = ageDays(d); return a!==null && a > STALE_DAYS; }
+function staleBadge(d){ const a = ageDays(d); return (a!==null && a>STALE_DAYS) ? `<span class="stale-dot" title="Belum diukur lagi sejak ${Math.floor(a)} hari">${Math.floor(a)} hr</span>` : ''; }
+
+// Riwayat satu pit: dari LOG bila ada, kalau tidak dari kolom minggu.
+function pitHistory(d){
+  const lg = logOf(d);
+  if(lg.length){
+    const h = lg.map(e=>({label:fmtTglJam(e.t), t:e.t, v:e.v, by:e.by, note:e.note, photo:e.photo}));
+    // nilai di sheet utama lebih baru dari log terakhir → ikut dimasukkan
+    const sv = getLatestElev(d), sd = sheetDate(d);
+    if(sv!==null && sd && sd > lg[lg.length-1].t) h.push({label:fmtTgl(sd), t:sd, v:sv, by:'', note:'(dari sheet utama)', photo:''});
+    return h;
+  }
+  const labels = getWeekLabels();
+  return (d._weekly||getWeeklyData(d)).map((v,i)=>({label:labels[i], t:null, v, by:'', note:'', photo:''})).filter(p=>p.v!==null);
+}
+
+// ── Kait ke perhitungan status yang sudah ada ────────────────
+{
+  const _getSK = getSK;
+  getSK = function(d){
+    const r = currentReading(d), t = pitThresholds(d);
+    if(t.overflow!==null && r.v!==null){
+      if(r.v >= t.overflow) return 'overflow';
+      // ambang tersedia → status overflow ditentukan angka, bukan teks "Kondisi"
+      const strip = s => String(s||'').replace(/overflow/ig,'');
+      const base = _getSK({...d, 'Kondisi':strip(d['Kondisi']), 'Keterangan':strip(d['Keterangan'])});
+      return base==='missing' ? 'normal' : base;
+    }
+    const base = _getSK(d);
+    return (base==='missing' && r.v!==null) ? 'normal' : base;
+  };
+  const _watch = computeWatchFlag;
+  computeWatchFlag = function(d){
+    const t = pitThresholds(d);
+    if(t.waspada!==null && d._elev!==null && d._sk!=='overflow' && d._elev >= t.waspada) return true;
+    return _watch(d);
+  };
+  // sebelum skor risiko dihitung: pakai pembacaan terbaru (log) + status ambang
+  const _recompute = recomputeDerivedRisk;
+  recomputeDerivedRisk = function(){
+    DATA.forEach(d=>{
+      const r = currentReading(d);
+      d._elev = r.v;
+      d._reading = r;
+      const lg = logOf(d);
+      if(lg.length>=2 && r.src==='log'){
+        d._delta = lg[lg.length-1].v - lg[lg.length-2].v;
+        d._trend = d._delta>0.01?'rising':d._delta<-0.01?'falling':'stable';
+      }
+      d._sk = getSK(d);
+      d._ageDays = ageDays(d);
+    });
+    return _recompute.apply(this, arguments);
+  };
+  // muat sheet log lebih dulu agar status langsung memakai data terbaru
+  const _loadData = loadData;
+  loadData = async function(){
+    if(LOG_SHEET_CSV){
+      await Promise.race([loadLog(), new Promise(r=>setTimeout(r, 8000))]);
+    }
+    return _loadData.apply(this, arguments);
+  };
+}
+
+// ═════════════ TAB LOKASI ═════════════
+let SITE_IDX = null, SITE_RANGE = 12;
+function openSite(idx){
+  if(!DATA[idx]) return;
+  SITE_IDX = idx;
+  try{ const u = new URL(location.href); u.searchParams.set('pit', DATA[idx]['Pit']); history.replaceState(null,'',u); }catch(e){}
+  try{ closeModal(); }catch(e){}
+  if(activeTab!=='site') goTab('site'); else renderSite();
+  const sc = document.querySelector('#panel-site .site-scroll'); if(sc) sc.scrollTop = 0;
+}
+function sitePickFromInput(v){
+  const k = pitKey(v); if(!k) return;
+  let idx = DATA.findIndex(d=>pitKey(d['Pit'])===k);
+  if(idx<0){ const c = DATA.filter(d=>pitKey(d['Pit']).includes(k)); if(c.length===1) idx = DATA.indexOf(c[0]); }
+  if(idx>=0) openSite(idx); else showToast('Lokasi "'+v+'" tidak ditemukan — pilih dari daftar','warn');
+}
+function fillPitDatalist(){
+  const dl = document.getElementById('pitList'); if(!dl) return;
+  dl.innerHTML = [...DATA].sort((a,b)=>String(a['Pit']).localeCompare(String(b['Pit']))).map(d=>
+    `<option value="${escapeHtml(d['Pit'])}">${escapeHtml(((d['Area']||'')+'').trim())}</option>`).join('');
+}
+function nearMe(btn){
+  if(!navigator.geolocation){ showToast('Perangkat tidak mendukung GPS','err'); return; }
+  const out = document.getElementById('nearList');
+  out.innerHTML = '<span style="color:var(--t3);font-size:13px">Mencari posisi Anda…</span>';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const me = [pos.coords.latitude, pos.coords.longitude];
+    const R=6371, rad=Math.PI/180;
+    const dist = ll => { const dLa=(ll[0]-me[0])*rad, dLo=(ll[1]-me[1])*rad; const a=Math.sin(dLa/2)**2+Math.cos(me[0]*rad)*Math.cos(ll[0]*rad)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
+    const near = DATA.filter(d=>d._ll).map(d=>({d, km:dist(d._ll)})).sort((a,b)=>a.km-b.km).slice(0,6);
+    out.innerHTML = near.map(n=>`<button type="button" class="near-it" onclick="openSite(${DATA.indexOf(n.d)})"><i style="background:${hexCol[n.d._sk]}"></i>${escapeHtml(n.d['Pit'])} <small>${n.km<1?Math.round(n.km*1000)+' m':n.km.toFixed(1)+' km'}</small></button>`).join('')
+      || '<span style="color:var(--t3);font-size:13px">Tidak ada pit berkoordinat.</span>';
+  }, err=>{
+    out.innerHTML = `<span style="color:var(--red);font-size:13px">Lokasi tidak bisa dibaca (${escapeHtml(err.message||'izin ditolak')}). Aktifkan GPS & izinkan akses lokasi untuk halaman ini.</span>`;
+  }, {enableHighAccuracy:true, timeout:12000, maximumAge:60000});
+}
+function siteFavRow(){
+  const favs = DATA.filter(d=>isFavorite(d));
+  if(!favs.length) return '<span style="color:var(--t3);font-size:13px">Belum ada. Buka sebuah lokasi lalu tekan ☆ Simpan untuk menaruhnya di sini.</span>';
+  return favs.map(d=>`<button type="button" class="near-it" onclick="openSite(${DATA.indexOf(d)})"><i style="background:${hexCol[d._sk]}"></i>${escapeHtml(d['Pit'])} <small>${fmtE(d._elev)} m</small></button>`).join('');
+}
+function renderSite(){
+  const box = document.getElementById('siteBody'); if(!box) return;
+  fillPitDatalist();
+  document.getElementById('siteFav').innerHTML = siteFavRow();
+  const d = DATA[SITE_IDX];
+  if(!d){
+    box.innerHTML = `<div class="chart-card site-empty"><b>Pilih lokasi yang ingin dilihat</b>Ketik nama pit di kotak pencarian, pilih dari lokasi favorit, atau tekan <i>Terdekat dari saya</i> saat di lapangan.<br>Bisa juga dengan mengetuk titik di Peta.</div>`;
+    return;
+  }
+  const idx = SITE_IDX, r = d._reading || currentReading(d), t = pitThresholds(d);
+  const hist = pitHistory(d);
+  const prev = hist.length>=2 ? hist[hist.length-2] : null;
+  const chg = (prev && r.v!==null) ? r.v - prev.v : null;
+  const age = ageDays(d);
+  const area = ((d['Area']||d['Keterangan']||'')+'').trim();
+  const chgHtml = chg===null ? '' : `<span class="site-chg" style="background:${chg>0.005?'var(--red-glow)':chg<-0.005?'var(--teal-glow)':'var(--bg3)'};color:${chg>0.005?'var(--red)':chg<-0.005?'var(--teal)':'var(--t3)'}">${chg>0.005?'▲ naik':chg<-0.005?'▼ turun':'→ tetap'} ${Math.abs(chg).toFixed(2)} m</span>`;
+  const gap = (lim) => (lim===null||r.v===null) ? null : lim - r.v;
+  const thrCell = (lbl, lim, col) => lim===null ? '' : (()=>{ const g=gap(lim); return `<div class="thr"><span>${lbl}</span><b style="color:${col}">${fmtE(lim,false)} m</b><span>${g>0?'masih '+g.toFixed(2)+' m di bawah':'<b style="color:var(--red)">terlampaui '+Math.abs(g).toFixed(2)+' m</b>'}</span></div>`; })();
+  const fav = isFavorite(d);
+  const photo = (r.src==='log' && logOf(d).length && logOf(d)[logOf(d).length-1].photo) || d['Link Foto'] || '';
+  box.innerHTML = `
+    <div class="chart-card">
+      <div class="site-hero">
+        <div>
+          <div class="site-name">${escapeHtml(d['Pit'])} ${badge(d._sk)} ${watchBadge(d)}</div>
+          <div class="site-meta">${escapeHtml(area)||'—'}${d['Kontraktor']?' · '+escapeHtml(d['Kontraktor']):''}${d._ll?` · ${d._ll[0].toFixed(5)}, ${d._ll[1].toFixed(5)}`:''}</div>
+          <div class="site-elev"><b style="color:${hexCol[d._sk]}">${fmtE(r.v,false)}</b><span>m elevasi air terkini</span>${chgHtml}</div>
+          <div class="site-when">Diukur ${r.t?fmtTglJam(r.t)+' ('+relDays(age)+')':'— tanggal tidak tercatat'}${r.by?' oleh '+escapeHtml(r.by):''}${prev?` · sebelumnya ${fmtE(prev.v,false)} m (${escapeHtml(prev.label)})`:''}</div>
+          ${age!==null && age>STALE_DAYS ? `<div class="stale-warn">⏳ Data ini sudah ${Math.floor(age)} hari belum diperbarui — elevasi sebenarnya bisa sudah berbeda. Minta pengukuran ulang sebelum mengambil keputusan.</div>`:''}
+        </div>
+        <div class="site-acts">
+          <button type="button" class="hbtn" onclick="toggleFavorite(${idx});renderSite()">${fav?'⭐ Tersimpan':'☆ Simpan'}</button>
+          ${d._ll?`<button type="button" class="hbtn" onclick="goToMap(${idx})">🗺️ Lihat di peta</button>`:''}
+          <button type="button" class="hbtn" onclick="exportPitHistory(${idx})">⬇️ Ekspor riwayat</button>
+          <button type="button" class="hbtn" onclick="copyPitLink(${idx})">🔗 Salin link</button>
+          ${photo?`<a class="hbtn" href="${escapeHtml(photo)}" target="_blank" rel="noopener">🖼 Foto</a>`:''}
+          <button type="button" class="hbtn" onclick="showDetail(${idx})">ℹ️ Info lengkap</button>
+        </div>
+      </div>
+    </div>
+    ${(t.waspada!==null||t.overflow!==null||t.target!==null)?`<div class="thr-row">
+      ${thrCell('Batas waspada', t.waspada, 'var(--amber)')}
+      ${thrCell('Batas overflow', t.overflow, 'var(--red)')}
+      ${thrCell('Target elevasi', t.target, 'var(--blue)')}
+    </div>`:''}
+    <div class="chart-card">
+      <div class="chart-head" style="flex-wrap:wrap;gap:10px">
+        <div class="chart-head-text">
+          <div class="chart-title">📈 Riwayat elevasi air</div>
+          <div class="chart-sub">${hasLog(d)?'Dari log pengukuran per tanggal':'Dari kolom periode mingguan di sheet'} · ${hist.length} pengukuran</div>
+        </div>
+        <div class="rng" role="group" aria-label="Rentang riwayat">
+          ${[[4,'4 terakhir'],[12,'12 terakhir'],[26,'26 terakhir'],[0,'Semua']].map(([n,l])=>`<button type="button" aria-pressed="${SITE_RANGE===n}" onclick="SITE_RANGE=${n};renderSite()">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="site-chart"><canvas id="siteChart"></canvas></div>
+      <div class="stat-row" id="siteStats" style="margin-top:12px"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🗂️ Tabel riwayat pengukuran</div>
+      <div class="chart-sub">Terbaru di atas. ▲ merah = naik, ▼ hijau = turun dibanding pengukuran sebelumnya.</div>
+      <div class="hist-wrap" style="margin-top:8px"><table class="hist"><thead><tr><th>${hasLog(d)?'Tanggal':'Periode'}</th><th>Elevasi (m)</th><th>Perubahan</th>${hasLog(d)?'<th>Petugas</th><th>Catatan</th>':''}</tr></thead><tbody id="siteHist"></tbody></table></div>
+    </div>`;
+  drawSiteChart(d, hist, t);
+}
+function drawSiteChart(d, hist, t){
+  const pts = SITE_RANGE ? hist.slice(-SITE_RANGE) : hist;
+  const labels = pts.map(p=>p.label), vals = pts.map(p=>p.v);
+  const ds = [{label:'Elevasi air (m)', data:vals, borderColor:'#3B82F6', backgroundColor:'rgba(59,130,246,.12)', fill:true, tension:.25, borderWidth:2.5, pointRadius:pts.length>40?0:3, pointHoverRadius:6, pointBackgroundColor:'#3B82F6'}];
+  const line = (lbl, v, col, dash) => ({label:lbl, data:labels.map(()=>v), borderColor:col, borderDash:dash, borderWidth:1.5, pointRadius:0, fill:false});
+  if(t.waspada!==null) ds.push(line('Batas waspada', t.waspada, '#D9A21B', [6,4]));
+  if(t.overflow!==null) ds.push(line('Batas overflow', t.overflow, '#E5484D', [6,4]));
+  if(t.target!==null) ds.push(line('Target', t.target, '#8B93F5', [2,4]));
+  if(charts.site) charts.site.destroy();
+  const cv = document.getElementById('siteChart'); if(!cv) return;
+  charts.site = new Chart(cv, {type:'line', data:{labels, datasets:ds}, options:{
+    responsive:true, maintainAspectRatio:false, animation:{duration:400}, interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{color:CT().leg, boxWidth:12, font:{size:11}}}, datalabels:{display:false},
+      tooltip:{backgroundColor:CT().tip, titleColor:CT().tipT, bodyColor:CT().tipB, borderColor:'rgba(59,130,246,.3)', borderWidth:1,
+        callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y!=null?c.parsed.y.toFixed(3):'—'} m`}}},
+    scales:{x:{ticks:{color:CT().tick, maxRotation:0, autoSkip:true, maxTicksLimit:8}, grid:{color:CT().grid}},
+            y:{ticks:{color:CT().tick, callback:v=>v+' m'}, grid:{color:CT().grid}}}
+  }});
+  // statistik dalam rentang
+  const valid = pts.filter(p=>p.v!==null);
+  const st = document.getElementById('siteStats');
+  if(valid.length){
+    const hi = valid.reduce((a,b)=>b.v>a.v?b:a), lo = valid.reduce((a,b)=>b.v<a.v?b:a);
+    const tot = valid[valid.length-1].v - valid[0].v;
+    let up=0, dn=0; for(let i=1;i<valid.length;i++){ const c=valid[i].v-valid[i-1].v; if(c>0.005) up++; else if(c<-0.005) dn++; }
+    const avg = valid.length>1 ? tot/(valid.length-1) : 0;
+    st.innerHTML = `
+      <div class="stat"><span>Tertinggi</span><b>${hi.v.toFixed(2)} m</b><small>${escapeHtml(hi.label)}</small></div>
+      <div class="stat"><span>Terendah</span><b>${lo.v.toFixed(2)} m</b><small>${escapeHtml(lo.label)}</small></div>
+      <div class="stat"><span>Perubahan total</span><b style="color:${tot>0?'var(--red)':'var(--teal)'}">${tot>0?'▲ +':'▼ '}${tot.toFixed(2)} m</b><small>${escapeHtml(valid[0].label)} → ${escapeHtml(valid[valid.length-1].label)}</small></div>
+      <div class="stat"><span>Rata-rata per pengukuran</span><b>${avg>0?'+':''}${avg.toFixed(3)} m</b><small>${up}× naik · ${dn}× turun</small></div>`;
+  }else st.innerHTML = '';
+  // tabel (terbaru di atas, seluruh riwayat)
+  const rows = []; const lg = hasLog(d);
+  for(let i=hist.length-1;i>=0;i--){
+    const p = hist[i], q = hist[i-1];
+    const c = q ? p.v - q.v : null;
+    const cls = c===null?'eq':c>0.005?'up':c<-0.005?'dn':'eq';
+    rows.push(`<tr><td>${escapeHtml(p.label)}</td><td>${p.v.toFixed(3)}</td><td class="${cls}">${c===null?'—':(c>0.005?'▲ +':c<-0.005?'▼ ':'→ ')+c.toFixed(3)}</td>${lg?`<td>${escapeHtml(p.by)||'—'}</td><td class="note">${escapeHtml(p.note)||''}${p.photo?` <a href="${escapeHtml(p.photo)}" target="_blank" rel="noopener">foto</a>`:''}</td>`:''}</tr>`);
+  }
+  document.getElementById('siteHist').innerHTML = rows.join('') || `<tr><td colspan="5" style="color:var(--t3)">Belum ada riwayat.</td></tr>`;
+}
+function downloadText(name, text, mime){
+  const blob = new Blob(['﻿'+text], {type:(mime||'text/csv')+';charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const csvCell = v => { v = v===null||v===undefined ? '' : String(v); return /[",;\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+function exportPitHistory(idx){
+  const d = DATA[idx]; if(!d) return;
+  const h = pitHistory(d), lg = hasLog(d);
+  const head = lg ? ['Tanggal','Elevasi (m)','Perubahan (m)','Petugas','Catatan','Foto'] : ['Periode','Elevasi (m)','Perubahan (m)'];
+  const lines = [head.join(',')];
+  h.forEach((p,i)=>{
+    const c = i ? (p.v - h[i-1].v).toFixed(3) : '';
+    const base = [lg ? (p.t ? p.t.toISOString().slice(0,16).replace('T',' ') : p.label) : p.label, p.v.toFixed(3), c];
+    lines.push((lg ? base.concat([p.by, p.note, p.photo]) : base).map(csvCell).join(','));
+  });
+  downloadText(`riwayat-elevasi-${String(d['Pit']).replace(/[^\w\-]+/g,'_')}.csv`, lines.join('\n'));
+  showToast('Riwayat diekspor (CSV, bisa dibuka di Excel)','ok');
+}
+
+// ═════════════ PERUBAHAN ANTAR PERIODE (semua pit) ═════════════
+function valueAt(d, mode, key){
+  if(mode==='date'){
+    const lg = logOf(d); let best=null;
+    for(const e of lg){ if(e.t<=key) best=e; else break; }
+    if(best) return best.v;
+    if(!lg.length){ // tanpa log: pakai nilai sheet kalau tanggalnya sebelum batas
+      const r = currentReading(d); return (r.t && r.t<=key) ? r.v : null;
+    }
+    return null;
+  }
+  const w = d._weekly||[]; for(let i=Math.min(key,w.length-1);i>=0;i--) if(w[i]!==null) return w[i];
+  return null;
+}
+function buildPeriodChange(){
+  const box = document.getElementById('pcBody'); if(!box || !DATA.length) return;
+  const anyLog = Object.keys(LOG).length>0;
+  const ctl = document.getElementById('pcCtl');
+  if(!ctl.dataset.ready || ctl.dataset.mode!==(anyLog?'date':'week')){
+    ctl.dataset.ready='1'; ctl.dataset.mode = anyLog?'date':'week';
+    if(anyLog){
+      const today = new Date(), ago = new Date(Date.now()-7*864e5);
+      const iso = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+      ctl.innerHTML = `<label for="pcA">Dari</label><input type="date" id="pcA" value="${iso(ago)}"><label for="pcB">sampai</label><input type="date" id="pcB" value="${iso(today)}">`;
+    }else{
+      const labels = getWeekLabels();
+      const opts = sel => labels.map((l,i)=>`<option value="${i}"${i===sel?' selected':''}>${escapeHtml(l)}</option>`).join('');
+      ctl.innerHTML = `<label for="pcA">Dari</label><select id="pcA">${opts(Math.max(0,labels.length-5))}</select><label for="pcB">sampai</label><select id="pcB">${opts(labels.length-1)}</select>`;
+    }
+    ctl.insertAdjacentHTML('beforeend', `<select id="pcF" aria-label="Saring"><option value="">Semua pit</option><option value="up">Yang naik</option><option value="dn">Yang turun</option></select><button type="button" class="export-btn" onclick="exportPeriodChange()">⬇️ CSV</button>`);
+    ctl.querySelectorAll('select,input').forEach(e=>e.addEventListener('change', buildPeriodChange));
+  }
+  const mode = ctl.dataset.mode;
+  const A = mode==='date' ? new Date(document.getElementById('pcA').value+'T23:59:59') : +document.getElementById('pcA').value;
+  const B = mode==='date' ? new Date(document.getElementById('pcB').value+'T23:59:59') : +document.getElementById('pcB').value;
+  const f = document.getElementById('pcF').value;
+  let rows = DATA.map(d=>{ const a=valueAt(d,mode,A), b=valueAt(d,mode,B); return {d, a, b, c:(a!==null&&b!==null)?b-a:null}; }).filter(r=>r.c!==null);
+  const nUp = rows.filter(r=>r.c>0.005).length, nDn = rows.filter(r=>r.c<-0.005).length;
+  if(f==='up') rows = rows.filter(r=>r.c>0.005); else if(f==='dn') rows = rows.filter(r=>r.c<-0.005);
+  rows.sort((x,y)=>y.c-x.c);
+  window.__pcRows = rows;
+  document.getElementById('pcSum').innerHTML = rows.length||nUp||nDn ? `<span>▲ ${nUp} pit naik</span><span>▼ ${nDn} pit turun</span>${rows[0]&&rows[0].c>0?`<span>Naik terbesar: <b>${escapeHtml(rows[0].d['Pit'])}</b> +${rows[0].c.toFixed(2)} m</span>`:''}` : '';
+  box.innerHTML = rows.length ? `<div class="hist-wrap"><table class="hist pc-tbl"><thead><tr><th>Pit</th><th>Area</th><th>Awal (m)</th><th>Akhir (m)</th><th>Perubahan</th></tr></thead><tbody>${rows.map(r=>
+    `<tr onclick="openSite(${DATA.indexOf(r.d)})"><td><b>${escapeHtml(r.d['Pit'])}</b>${staleBadge(r.d)}</td><td>${escapeHtml(((r.d['Area']||'')+'').trim())||'—'}</td><td>${r.a.toFixed(2)}</td><td>${r.b.toFixed(2)}</td><td class="${r.c>0.005?'up':r.c<-0.005?'dn':''}">${r.c>0.005?'▲ +':r.c<-0.005?'▼ ':'→ '}${r.c.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>`
+    : `<div class="wow-empty">Tidak ada pit dengan data di kedua periode yang dipilih.</div>`;
+}
+function exportPeriodChange(){
+  const rows = window.__pcRows||[];
+  const lines = [['Pit','Area','Kontraktor','Awal (m)','Akhir (m)','Perubahan (m)'].join(',')].concat(rows.map(r=>[r.d['Pit'],(r.d['Area']||'').trim(),r.d['Kontraktor']||'',r.a.toFixed(3),r.b.toFixed(3),r.c.toFixed(3)].map(csvCell).join(',')));
+  downloadText('perubahan-elevasi-antar-periode.csv', lines.join('\n'));
+}
+
+// ═════════════ PETA: label elevasi di marker ═════════════
+function pmLabelWrap(d, dot){
+  const c = d._delta;
+  const arr = (c===null||c===undefined) ? '' : c>0.01 ? '<span class="u">▲</span>' : c<-0.01 ? '<span class="d">▼</span>' : '';
+  return `<div class="pm-wrap">${dot}<div class="pm-l">${d._elev!==null?d._elev.toFixed(1)+' m':'—'} ${arr}${isStale(d)?' ⏳':''}</div></div>`;
+}
+function syncMapLabels(){ try{ document.getElementById('map').classList.toggle('show-labels', map.getZoom()>=13); }catch(e){} }
+map.on('zoomend', syncMapLabels);
+
+// ═════════════ KAIT KE ALUR LAMA ═════════════
+{
+  const _buildAll = buildAll;
+  buildAll = function(){
+    const r = _buildAll.apply(this, arguments);
+    try{ fillPitDatalist(); buildPeriodChange(); if(activeTab==='site') renderSite(); syncMapLabels(); }catch(e){ console.error('v2', e); }
+    return r;
+  };
+  const _goTab = goTab;
+  goTab = function(name){
+    const r = _goTab.apply(this, arguments);
+    // tab "Cuaca" tetap menyala untuk dua sub-tampilan (BMKG & histori hujan)
+    const bm = document.getElementById('tabbtn-bmkg');
+    if(bm && name==='rainfall'){ bm.classList.add('on'); }
+    document.querySelectorAll('.wx-switch button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.go===name));
+    if(name==='site') setTimeout(renderSite, 30);
+    if(name==='trend') buildPeriodChange();
+    return r;
+  };
+}
+// buka dari link ?pit=… langsung ke halaman Lokasi
+openPitFromURL = function(){
+  try{
+    const p = new URLSearchParams(location.search).get('pit'); if(!p) return;
+    const idx = DATA.findIndex(d=>pitKey(d['Pit'])===pitKey(p));
+    if(idx>=0) openSite(idx); else showToast(`Pit "${p}" dari link tidak ditemukan`,'warn');
+  }catch(e){}
+};
+selectQjump = function(idx){ closeQuickJump(); openSite(idx); };
+
+if(LOG_SHEET_CSV){
+  loadLog().then(()=>{ if(DATA.length){ recomputeDerivedRisk(); buildAll(); } });
+}
+
+// PWA: pasang sebagai aplikasi di HP (hanya di https, mis. GitHub Pages)
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW', e)));
+}
 </script>
 </body>
 </html>
