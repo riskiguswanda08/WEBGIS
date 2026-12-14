@@ -910,6 +910,17 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 .hero-search input{flex:1;min-width:0;min-height:44px;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(var(--ln),.14);background:var(--bg3);color:var(--t1);font-family:inherit}
 .hero-search input:focus{outline:2px solid var(--blue);outline-offset:1px;background:var(--bg2)}
 .lp-btn{margin-top:8px;width:100%;border:0;border-radius:10px;padding:8px 10px;background:var(--blue);color:#fff;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
+#sim3dOverlay{position:fixed;inset:0;z-index:4000;background:var(--bg0);display:none}
+#sim3dOverlay.on{display:block}
+#sim3dOverlay iframe{width:100%;height:100%;border:0;display:block}
+.s3-card{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.s3-card .s3-t{flex:1 1 260px}
+.s3-card .s3-t b{font-size:15px}
+.s3-card .s3-t p{margin:3px 0 0;font-size:13px;color:var(--t2);line-height:1.5}
+.s3-card .s3-k{display:flex;gap:8px;flex-wrap:wrap}
+.s3-card .s3-k div{background:var(--bg3);border-radius:12px;padding:8px 12px;min-width:120px}
+.s3-card .s3-k span{display:block;font-size:11.5px;color:var(--t3)}
+.s3-card .s3-k b{font-size:15px;font-variant-numeric:tabular-nums}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -4135,6 +4146,7 @@ function showDetail(idx){
 
   const acts = [];
   acts.unshift(`<button class="mact primary" onclick="openSite(${idx})">📈 Riwayat lengkap</button>`);
+  if(sim3dFor(d)) acts.splice(1, 0, `<button class="mact" onclick="openSim3d(${idx})">🧊 Simulasi 3D</button>`);
   acts.push(`<button class="mact" onclick="toggleFavorite(${idx})">${isFavorite(d)?'⭐ Favorit':'☆ Favoritkan'}</button>`);
   if(d._ll) acts.push(`<button class="mact" onclick="goToMap(${idx})"><svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Peta</button>`);
   if(d._ll) acts.push(`<button class="mact primary" onclick="openGMaps(${idx})"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 0 0-8-8z"/></svg>Google Maps</button>`);
@@ -5929,10 +5941,12 @@ function renderSite(){
           <button type="button" class="hbtn" onclick="exportPitHistory(${idx})">⬇️ Ekspor riwayat</button>
           <button type="button" class="hbtn" onclick="copyPitLink(${idx})">🔗 Salin link</button>
           ${photo?`<a class="hbtn" href="${escapeHtml(photo)}" target="_blank" rel="noopener">🖼 Foto</a>`:''}
+          ${sim3dFor(d)?`<button type="button" class="hbtn pri" onclick="openSim3d(${idx})">🧊 Simulasi 3D</button>`:''}
           <button type="button" class="hbtn" onclick="showDetail(${idx})">ℹ️ Info lengkap</button>
         </div>
       </div>
     </div>
+    ${sim3dCard(d, idx, r.v)}
     ${(t.waspada!==null||t.overflow!==null||t.target!==null)?`<div class="thr-row">
       ${thrCell('Batas waspada', t.waspada, 'var(--amber)')}
       ${thrCell('Batas overflow', t.overflow, 'var(--red)')}
@@ -6114,6 +6128,67 @@ selectQjump = function(idx){ closeQuickJump(); openSite(idx); };
 if(LOG_SHEET_CSV){
   loadLog().then(()=>{ if(DATA.length){ recomputeDerivedRisk(); buildAll(); } });
 }
+
+// ═════════════ SIMULASI 3D (dari kontur topografi) ═════════════
+// Data disiapkan di folder sim3d/ (lihat sim3d/tools/README.md). Bila
+// index-nya tidak ada, semua tombol 3D otomatis disembunyikan.
+let SIM3D = null;
+fetch('sim3d/data/index.json').then(r=>r.ok?r.json():null).then(j=>{
+  if(!j || !j.pits) return;
+  SIM3D = j;
+  if(activeTab==='site') renderSite();
+}).catch(()=>{});
+function sim3dFor(d){
+  if(!SIM3D || !d) return null;
+  const k = pitKey(d['Pit']);
+  let p = SIM3D.pits.find(x=>pitKey(x.name)===k);
+  if(!p){
+    const e = parseFlexNum(d['Easting']), n = parseFlexNum(d['Northing']);
+    if(e!==null && n!==null) p = SIM3D.pits.find(x=>Math.hypot(x.e-e, x.n-n) < 30);
+  }
+  return p || null;
+}
+function sim3dVolAt(p, L){
+  const C = p.curve; if(!C || !C.length || L===null) return null;
+  if(L<=C[0][0]) return 0;
+  for(let k=1;k<C.length;k++) if(C[k][0]>=L){ const a=C[k-1], b=C[k], f=(L-a[0])/(b[0]-a[0]); return a[2]+(b[2]-a[2])*f; }
+  return C[C.length-1][2];
+}
+function sim3dCard(d, idx, lvl){
+  const p = sim3dFor(d); if(!p) return '';
+  const fmtN = v => Math.round(v).toLocaleString('id-ID');
+  const fb = (lvl!==null && lvl!==undefined) ? p.spill - lvl : null;
+  const capLeft = fb!==null && fb>0 ? Math.max(0, (sim3dVolAt(p, p.spill)||0) - (sim3dVolAt(p, lvl)||0)) : null;
+  const note = p.fit==='below' ? 'Elevasi air di bawah dasar permukaan kontur — kontur mungkin rencana/sudah berubah.'
+    : p.fit==='nobasin' ? 'Di permukaan kontur titik ini bukan cekungan — kontur mungkin rencana/sudah berubah.'
+    : p.kind==='saluran' ? 'Titik saluran — simulasi menampilkan perkiraan genangan saja.'
+    : 'Dihitung dari kontur topografi 1 m (model "bak mandi").';
+  return `<div class="chart-card s3-card">
+    <div class="s3-t"><b>🧊 Simulasi 3D dari kontur</b><p>${escapeHtml(note)}</p></div>
+    <div class="s3-k">
+      <div><span>Elevasi titik limpas</span><b>${p.spill.toFixed(2)} m</b></div>
+      <div><span>Sisa ke titik limpas</span><b style="color:${fb!==null&&fb<2?'var(--red)':'inherit'}">${fb===null?'—':(fb>=0?fb.toFixed(2)+' m':'lewat '+(-fb).toFixed(2)+' m')}</b></div>
+      ${capLeft!==null?`<div><span>Masih bisa menampung</span><b>± ${fmtN(capLeft)} m³</b></div>`:''}
+    </div>
+    <button type="button" class="hbtn pri" onclick="openSim3d(${idx})">Buka simulasi 3D</button>
+  </div>`;
+}
+function openSim3d(idx){
+  const d = DATA[idx], p = sim3dFor(d); if(!p) return;
+  let ov = document.getElementById('sim3dOverlay');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'sim3dOverlay'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Simulasi 3D'); document.body.appendChild(ov); }
+  ov.innerHTML = `<iframe title="Simulasi 3D ${escapeHtml(d['Pit'])}" src="sim3d/index.html?embed=1&pit=${encodeURIComponent(p.name)}"></iframe>`;
+  ov.classList.add('on');
+  try{ closeModal(); }catch(e){}
+}
+function closeSim3d(){
+  const ov = document.getElementById('sim3dOverlay'); if(!ov) return;
+  ov.classList.remove('on'); ov.innerHTML = '';
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSim3d(); });
+// jembatan untuk halaman sim3d (iframe, asal yang sama) — DATA dideklarasikan
+// dengan let sehingga tidak otomatis jadi properti window
+window.AQUAMIN_API = { getData: ()=>DATA, pitHistory, pitThresholds, closeSim3d };
 
 // PWA: pasang sebagai aplikasi di HP (hanya di https, mis. GitHub Pages)
 if('serviceWorker' in navigator && location.protocol==='https:'){
