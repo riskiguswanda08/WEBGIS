@@ -55,6 +55,11 @@ html,body{
   position:fixed;
   inset:0;
   width:100%;
+  /* overflow:clip (bukan hidden) — elemen yang ter-clip tidak bisa digulir
+     sama sekali, termasuk oleh focus-scroll/scrollIntoView browser. Ini
+     penyebab utama tab "terpotong & bergeser ke kiri" di ponsel: header
+     yang lebih lebar dari layar membuat body punya area geser tersembunyi. */
+  overflow:clip;
 }
 body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg0);color:var(--t1);font-size:13.5px;line-height:1.5;display:flex;flex-direction:column;position:relative;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 
@@ -232,6 +237,10 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 #settingsBtn{background:var(--bg3);border:1px solid rgba(255,255,255,.08);color:var(--t2);width:30px;height:30px;border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
 #settingsBtn:hover{background:var(--bg4);color:var(--t1);border-color:rgba(59,158,255,.4);transform:rotate(20deg)}
 #settingsBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* tombol Bantuan (?) sebelumnya tanpa gaya → tampil sebagai garis putih */
+#helpBtn{background:var(--bg3);border:1px solid rgba(255,255,255,.08);color:var(--t2);width:30px;height:30px;border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+#helpBtn:hover{background:var(--bg4);color:var(--t1);border-color:rgba(59,158,255,.4)}
+#helpBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ── FOLLOW-UP tint on alert rows ── */
 .alert-row.followed-up{opacity:.6}
@@ -554,7 +563,7 @@ td.te{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px}
 .mact.primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px var(--blue-glow)}
 .mact.warn{background:rgba(255,79,79,.15);border-color:rgba(255,79,79,.3);color:var(--red)}
 
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:9px 16px;font-size:12px;font-weight:600;z-index:3000;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;bottom:max(16px,calc(16px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);text-align:center;overflow-wrap:anywhere;background:var(--bg3);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:9px 16px;font-size:12px;font-weight:600;z-index:3000;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:normal}
 .toast{transform:translateX(-50%) translateY(8px)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.ok{border-color:rgba(0,229,200,.4);color:var(--teal)}
@@ -584,6 +593,26 @@ td.te{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px}
   .tab span{display:block;font-size:9px;line-height:1}
 }
 
+/* Header ponsel: semua tombol harus muat di lebar layar. Sebelumnya
+   tombol Sync keluar ~57px dari layar 390px dan menjadi sumber bug geser. */
+#hdr{min-width:0}
+.hdr-right{min-width:0}
+@media(max-width:600px){
+  #hdr{padding:0 10px;gap:8px}
+  .hdr-right{gap:6px}
+  .live-pill,.hdr-status{display:none}
+  #syncBtn{font-size:0;gap:0;width:34px;height:30px;padding:0;justify-content:center}
+  #syncBtn svg{width:14px;height:14px}
+}
+@media(max-width:380px){
+  .brand-logo{width:30px;height:30px}
+  .brand-name{font-size:15px}
+  .hdr-right{gap:4px}
+}
+@media(max-width:340px){
+  #helpBtn{display:none}
+}
+
 @media(max-width:400px){
   .brand-sub{display:none}
   .hdr-status{display:none}
@@ -592,7 +621,12 @@ td.te{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px}
 }
 
 @media(max-width:480px){
-  .area-grid,.contractor-grid,.trend-mini-grid,.gauge-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .contractor-grid,.trend-mini-grid,.gauge-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  /* kartu area berisi 4 statistik berdampingan — 2 kolom membuat angka
+     elevasi terpotong ("-35" / "MIN EL"), jadi satu kolom penuh di ponsel */
+  .area-grid{grid-template-columns:minmax(0,1fr)}
+  .area-stat{min-width:0}
+  .area-stat-n{font-size:14px;overflow-wrap:anywhere}
   .modal-fields{grid-template-columns:1fr 1fr}
 }
 
@@ -1323,6 +1357,20 @@ if(window.ChartDataLabels){
   Chart.defaults.set('plugins.datalabels', {display:false});
 }
 Chart.defaults.font.family = "'Inter',sans-serif";
+// Pengaman: Chart.js menjadwalkan update() lewat debounce (setTimeout)
+// setiap kali ukuran canvas berubah. Dashboard ini sering destroy-lalu-
+// buat-ulang grafik saat tab berganti (agar ukuran canvas benar), dan bila
+// destroy terjadi di antara resize dan timer itu, update() berjalan pada
+// grafik yang canvas-nya sudah null → "Cannot read properties of null
+// (reading 'ownerDocument' / 'addEventListener')". Terlihat terutama di
+// ponsel karena tinggi viewport sering berubah (address bar). Grafik yang
+// sudah di-destroy cukup diabaikan.
+(function(){
+  const _update = Chart.prototype.update;
+  Chart.prototype.update = function(){ if(!this.canvas) return; return _update.apply(this, arguments); };
+  const _resize = Chart.prototype.resize;
+  Chart.prototype.resize = function(){ if(!this.canvas) return; return _resize.apply(this, arguments); };
+})();
 
 // ─────────────────────────────────────────────────────────────
 // CONFIG
@@ -3753,7 +3801,9 @@ function buildWeeklyAnalysisChart(baseCfg){
           borderWidth:2.5, fill:true, tension:.35, pointRadius:4, pointHoverRadius:7,
           pointBackgroundColor:'#3B9EFF', spanGaps:true,
           datalabels:{
-            display:true, color:'#EEF4FF', font:{size:10,weight:'700',family:"'JetBrains Mono',monospace"},
+            // layar sempit: label hanya di titik terakhir supaya tidak saling menimpa
+            display:(ctx)=> window.innerWidth>640 || ctx.dataIndex===ctx.dataset.data.length-1,
+            color:'#EEF4FF', font:{size:10,weight:'700',family:"'JetBrains Mono',monospace"},
             anchor:'end', align:'top', offset:4,
             formatter:(v)=> v!==null? v.toFixed(1)+'m' : '',
           },
@@ -3762,7 +3812,7 @@ function buildWeeklyAnalysisChart(baseCfg){
           label:'Pit Overflow', data:overflowPerWeek, yAxisID:'y1',
           type:'bar', backgroundColor:'rgba(255,79,79,.45)', borderColor:'#FF4F4F', borderWidth:1, borderRadius:3,
           datalabels:{
-            display:(ctx)=> ctx.dataset.data[ctx.dataIndex]>0,
+            display:(ctx)=> ctx.dataset.data[ctx.dataIndex]>0 && (window.innerWidth>640 || ctx.dataIndex===ctx.dataset.data.length-1),
             color:'#FF4F4F', font:{size:10,weight:'700'}, anchor:'end', align:'top', offset:2,
           },
         },
