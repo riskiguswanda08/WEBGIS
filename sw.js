@@ -3,7 +3,7 @@
 // (network-first), pustaka CDN: dari cache dulu (cache-first).
 // Data Google Sheets / BMKG / Open-Meteo TIDAK disimpan di sini — aplikasi
 // sudah menyimpan data terakhir sendiri (localStorage).
-const VERSION = 'aquamin-v3-1';
+const VERSION = 'aquamin-v4-1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

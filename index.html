@@ -906,7 +906,10 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 .tab[data-hidden]{display:none!important}
 
 /* Hero: pencarian & lokasi saya */
-.hero-search{display:flex;gap:8px}
+.hero-search{display:flex;gap:8px;min-width:0}
+.hero{grid-template-columns:minmax(0,1fr)}
+.hero-search input{min-width:0;flex:1 1 auto;width:100%}
+
 .hero-search input{flex:1;min-width:0;min-height:44px;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(var(--ln),.14);background:var(--bg3);color:var(--t1);font-family:inherit}
 .hero-search input:focus{outline:2px solid var(--blue);outline-offset:1px;background:var(--bg2)}
 .lp-btn{margin-top:8px;width:100%;border:0;border-radius:10px;padding:8px 10px;background:var(--blue);color:#fff;font:600 12.5px 'Inter',sans-serif;cursor:pointer}
@@ -927,6 +930,107 @@ body.presenting #hdr .hdr-right>*:not(#presentBtn){opacity:.35}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AQUAMIN">
+<style id="aquamin-v3">
+/* ═══ AQUAMIN v3 — login, input lapangan, Kinerja Lingkungan (PROPER) ═══ */
+:root{--leaf:#1E9B62;--leaf-soft:rgba(30,155,98,.12)}
+:root:not([data-theme=light]){--leaf:#5DD39E;--leaf-soft:rgba(93,211,158,.14)}
+
+/* Login */
+#loginScreen{position:fixed;inset:0;z-index:5000;display:none;place-items:center;padding:20px;background:
+  radial-gradient(1200px 600px at 10% -10%,rgba(47,111,214,.25),transparent 60%),
+  radial-gradient(900px 500px at 110% 110%,rgba(30,155,98,.22),transparent 60%),var(--bg0)}
+#loginScreen.on{display:grid}
+.login-card{width:min(420px,100%);background:var(--bg2);border:1px solid rgba(var(--ln),.08);border-radius:24px;padding:28px 24px;box-shadow:var(--shadow);display:grid;gap:14px}
+.login-brand{display:flex;align-items:center;gap:12px}
+.login-brand .brand-logo{width:48px;height:48px}
+.login-card h2{font-size:22px;font-weight:800;letter-spacing:-.3px;margin:0}
+.login-card p{margin:0;font-size:13.5px;color:var(--t2);line-height:1.55}
+.login-card label{display:grid;gap:6px;font-size:12.5px;font-weight:600;color:var(--t2)}
+.login-card input{min-height:48px;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(var(--ln),.14);background:var(--bg3);color:var(--t1);font-family:inherit}
+.login-card input:focus{outline:2px solid var(--blue);outline-offset:1px;background:var(--bg2)}
+.login-card .hbtn{justify-content:center;min-height:48px;font-size:15px}
+.login-err{color:var(--red);font-size:13px;font-weight:600;min-height:18px}
+.login-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--t3)}
+.login-foot a{color:var(--blue);text-decoration:none;font-weight:600}
+#userBtn{width:34px;height:34px;border-radius:50%;border:0;background:linear-gradient(135deg,#2F6FD6,#1E9B62);color:#fff;font:700 12px 'Inter',sans-serif;cursor:pointer;flex-shrink:0;display:none}
+#userMenu{position:fixed;z-index:3200;right:12px;top:58px;width:240px;background:var(--bg2);border:1px solid rgba(var(--ln),.1);border-radius:16px;box-shadow:var(--shadow);padding:14px;display:none}
+#userMenu.on{display:block}
+#userMenu b{display:block;font-size:14px}
+#userMenu span{display:block;font-size:12.5px;color:var(--t3);margin:2px 0 10px}
+
+/* Panel umum v3 */
+.v3-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px max(36px,calc(36px + env(safe-area-inset-bottom)));display:flex;flex-direction:column;gap:18px;min-height:0}
+.v3-scroll>*{flex-shrink:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(var(--ln),.12);background:var(--bg2);color:var(--t2);font:600 13px 'Inter',sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--blue);border-color:transparent}
+.note-card{border-radius:16px;padding:14px 16px;background:var(--accent-soft);color:var(--t1);font-size:13.5px;line-height:1.6}
+.note-card.warn{background:var(--amber-glow)}
+.note-card b{color:var(--t1)}
+.demo-flag{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:14px;padding:10px 14px;background:repeating-linear-gradient(135deg,var(--amber-glow),var(--amber-glow) 10px,transparent 10px,transparent 20px);border:1px dashed var(--amber);color:var(--t1);font-size:13px;font-weight:600}
+
+/* Input lapangan */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fld{display:grid;gap:6px;font-size:12.5px;font-weight:600;color:var(--t2)}
+.fld.wide{grid-column:1/-1}
+.fld input,.fld select,.fld textarea{min-height:46px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--ln),.14);background:var(--bg3);color:var(--t1);font-family:inherit;width:100%}
+.fld textarea{min-height:80px;resize:vertical}
+#panel-input .fld select{width:100%;max-width:none}
+@media (max-width:600px){#userBtn{display:none!important}}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--blue);outline-offset:1px;background:var(--bg2)}
+.fld .hint{font-weight:500;font-size:12px;color:var(--t3)}
+.fld .hint.bad{color:var(--red);font-weight:700}
+.fld .hint.ok{color:var(--leaf);font-weight:700}
+.form-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.outbox{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--amber);font-weight:700}
+.recent{width:100%;border-collapse:collapse;font-size:13px}
+.recent th{text-align:left;font-size:12px;color:var(--t3);font-weight:600;padding:8px 10px;background:var(--bg3);position:static;text-transform:none;letter-spacing:0}
+.recent td{padding:8px 10px;border-top:1px solid rgba(var(--ln),.06);font-variant-numeric:tabular-nums}
+.recent tr{cursor:default}
+
+/* Kinerja Lingkungan */
+.pr-hero{border-radius:22px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,#0E5F42 0%,#1E9B62 55%,#2F6FD6 130%);position:relative;overflow:hidden;display:grid;gap:12px}
+.pr-hero::after{content:'';position:absolute;right:-80px;bottom:-120px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.08)}
+.pr-hero>*{position:relative;z-index:1}
+.pr-hero h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
+.pr-hero p{margin:0;font-size:14px;opacity:.92;line-height:1.55;max-width:760px}
+.pr-hero .seg button{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
+.pr-hero .seg button[aria-pressed=true]{background:#fff;color:#0E5F42}
+.pr-tags{display:flex;flex-wrap:wrap;gap:6px}
+.pr-tags span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16)}
+.impact{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+@media (max-width:600px){.impact{grid-template-columns:1fr 1fr;gap:8px}.imp{padding:12px;border-radius:16px}.imp b{font-size:19px;letter-spacing:-.3px}.imp .ic{font-size:17px}.imp small,.imp span{font-size:12px}.pr-hero h2{font-size:20px}.pr-hero{padding:18px 16px}}
+.imp{background:var(--bg2);border:1px solid rgba(var(--ln),.06);border-radius:18px;padding:14px 16px;box-shadow:var(--card-shadow);display:grid;gap:4px}
+.imp .ic{font-size:20px}
+.imp span{font-size:12.5px;color:var(--t3);font-weight:600}
+.imp b{font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
+.imp small{font-size:12.5px;color:var(--t2);line-height:1.45}
+.imp small.up{color:var(--leaf);font-weight:700}
+.imp small.dn{color:var(--red);font-weight:700}
+.pr-sec h3{margin:0 0 4px;font-size:17px;font-weight:800;letter-spacing:-.2px}
+.pr-sec .lead{margin:0 0 12px;font-size:13px;color:var(--t2);line-height:1.55}
+.pr-sec .aspek{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--leaf-soft);color:var(--leaf);margin-bottom:6px}
+.tblw{overflow-x:auto;border-radius:14px;border:1px solid rgba(var(--ln),.08)}
+.ptbl{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.ptbl th{position:static;background:var(--bg3);text-align:left;font-size:12px;color:var(--t3);font-weight:600;padding:9px 10px;text-transform:none;letter-spacing:0;white-space:nowrap}
+.ptbl td{padding:9px 10px;border-top:1px solid rgba(var(--ln),.06);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptbl tr{cursor:default}
+.ptbl td.l{white-space:normal}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff}
+.chart-box{position:relative;height:260px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.narasi{white-space:pre-wrap;font-size:13.5px;line-height:1.65;background:var(--bg3);border-radius:14px;padding:14px 16px;color:var(--t1);max-height:420px;overflow:auto}
+.ok-c{color:var(--leaf);font-weight:700}.bad-c{color:var(--red);font-weight:700}
+
+@media print{
+  body *{visibility:hidden}
+  #panel-proper,#panel-proper *{visibility:visible}
+  #panel-proper{position:absolute;inset:0;display:block!important}
+  #panel-proper .v3-scroll{overflow:visible}
+  .pr-noprint{display:none!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -1635,6 +1739,11 @@ const LOG_SHEET_CSV = '';
 const LOG_DATE_ORDER = 'auto';   // 'auto' | 'dmy' (31/12/2026) | 'mdy' (12/31/2026)
 // Pit yang tidak diukur lebih lama dari ini (hari) ditandai "data basi".
 const STALE_DAYS = 7;
+// Backend AQUAMIN (Google Apps Script web app). Kosong = mode lama (CSV
+// "Publish to web"). Diisi = login wajib, data dibaca dari database Sheets
+// tanpa perlu dipublikasikan, input lapangan & modul PROPER aktif penuh.
+// Lihat apps-script/PANDUAN-PROPER.md.
+const API_URL = '';
 
 const KNOWN_COLS = new Set([
   'no','easting','northing','delta elevasi (m)','area','pit','kondisi',
@@ -2487,6 +2596,7 @@ function readCachedCSV(){
 // LOAD DATA
 // ─────────────────────────────────────────────────────────────
 async function loadData(){
+  if(API_URL) return loadDataApi();
   const btn = document.getElementById('syncBtn');
   btn.classList.add('spinning');
   setLoadTxt('Mengambil data dari Google Sheets...');
@@ -6194,6 +6304,652 @@ window.AQUAMIN_API = { getData: ()=>DATA, pitHistory, pitThresholds, closeSim3d 
 if('serviceWorker' in navigator && location.protocol==='https:'){
   window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW', e)));
 }
+
+// ═════════════════════════════════════════════════════════════
+// AQUAMIN v3 — backend (Google Sheets + Apps Script), login,
+// input lapangan, dan modul Kinerja Lingkungan (PROPER)
+// ═════════════════════════════════════════════════════════════
+var V3 = {
+  user:null, token:null,
+  pompa:[], kualitas:[], manfaat:[], desa:[], peringatan:[], settings:{},
+  demo:false, period:'90', inputTab:'elevasi', loaded:false, serverTime:null
+};
+var V3_AUTH_KEY = 'aquamin_auth_v1', V3_CACHE_KEY = 'aquamin_api_cache_v1', V3_OUTBOX_KEY = 'aquamin_outbox_v1';
+var _v3LoginWaiters = [];
+
+// ── Utilitas ─────────────────────────────────────────────────
+function v3num(x){ if(x===null||x===undefined||x==='') return null; if(typeof x==='number') return isFinite(x)?x:null; return parseFlexNum(x); }
+function v3date(x){ if(!x) return null; if(x instanceof Date) return x; const s=String(x); if(/^\d{4}-\d{2}-\d{2}T/.test(s)){ const d=new Date(s); return isNaN(d)?null:d; } return parseDateFlex(s,'dmy'); }
+function v3fmt(v, dec){ if(v===null||v===undefined||!isFinite(v)) return '—'; return Number(v).toLocaleString('id-ID',{maximumFractionDigits:dec===undefined?0:dec, minimumFractionDigits:0}); }
+function v3set(k, def){ const v = v3num(V3.settings[k]); return v===null ? (def===undefined?null:def) : v; }
+function v3todayStr(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function v3esc(s){ return escapeHtml(s===null||s===undefined?'':String(s)); }
+
+// ── Auth ─────────────────────────────────────────────────────
+function v3readAuth(){
+  try{ const a = JSON.parse(localStorage.getItem(V3_AUTH_KEY)||'null'); if(a && a.token && a.exp > Date.now()) return a; }catch(e){}
+  return null;
+}
+function v3saveAuth(token, user){
+  const a = {token, user, exp: Date.now() + 11.5*3600e3};
+  try{ localStorage.setItem(V3_AUTH_KEY, JSON.stringify(a)); }catch(e){}
+  V3.token = token; V3.user = user; v3renderUser();
+}
+function v3logout(){
+  try{ localStorage.removeItem(V3_AUTH_KEY); localStorage.removeItem(V3_CACHE_KEY); localStorage.removeItem(CACHE_KEY); localStorage.removeItem('aquamin_log_csv_v1'); }catch(e){}
+  location.reload();
+}
+async function apiPost(action, payload){
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token:V3.token}, payload||{}))});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+function v3showLogin(msg){
+  const s = document.getElementById('loginScreen'); if(!s) return;
+  s.classList.add('on');
+  document.getElementById('loadScreen').classList.add('hide');
+  document.getElementById('loginErr').textContent = msg||'';
+  setTimeout(()=>{ const e=document.getElementById('loginEmail'); if(e && !e.value) e.focus(); else document.getElementById('loginPin').focus(); }, 60);
+}
+function v3waitLogin(){ return new Promise(res=>_v3LoginWaiters.push(res)); }
+async function v3doLogin(ev){
+  ev && ev.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim(), pin = document.getElementById('loginPin').value.trim();
+  const btn = document.getElementById('loginBtn'), err = document.getElementById('loginErr');
+  if(!email || !pin){ err.textContent = 'Isi email dan PIN.'; return; }
+  btn.disabled = true; btn.textContent = 'Memeriksa…'; err.textContent = '';
+  try{
+    const r = await apiPost('login', {email, pin});
+    if(!r.ok){ err.textContent = r.error || 'Gagal masuk'; return; }
+    v3saveAuth(r.token, r.user);
+    try{ localStorage.setItem('aquamin_last_email', email); }catch(e){}
+    document.getElementById('loginPin').value = '';
+    document.getElementById('loginScreen').classList.remove('on');
+    document.getElementById('loadScreen').classList.remove('hide');
+    const w = _v3LoginWaiters.splice(0); w.forEach(f=>f());
+  }catch(e){ err.textContent = 'Tidak bisa terhubung ke server. Periksa koneksi.'; }
+  finally{ btn.disabled = false; btn.textContent = 'Masuk'; }
+}
+function v3renderUser(){
+  const b = document.getElementById('userBtn'); if(!b) return;
+  if(!V3.user){ b.style.display='none'; return; }
+  const ini = String(V3.user.nama||V3.user.email).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  b.textContent = ini; b.style.display='inline-block';
+  document.getElementById('umName').textContent = V3.user.nama || V3.user.email;
+  document.getElementById('umRole').textContent = V3.user.email + ' · ' + ({admin:'Admin',petugas:'Petugas lapangan',viewer:'Pemantau'}[V3.user.peran]||V3.user.peran);
+}
+function v3toggleUserMenu(){ document.getElementById('userMenu').classList.toggle('on'); }
+document.addEventListener('click', e=>{ const m=document.getElementById('userMenu'); if(m && m.classList.contains('on') && !e.target.closest('#userMenu,#userBtn')) m.classList.remove('on'); });
+
+// ── Memuat data lewat API ────────────────────────────────────
+function v3applyPayload(p){
+  V3.pompa = p.pompa||[]; V3.kualitas = p.kualitas||[]; V3.manfaat = p.manfaat||[];
+  V3.desa = p.desa||[]; V3.peringatan = p.peringatan||[]; V3.settings = p.settings||{}; V3.serverTime = p.serverTime;
+  if(p.user){ V3.user = p.user; v3renderUser(); }
+  if(p.log_csv){ try{ const {log,n} = parseLogCsv(p.log_csv); LOG = log; LOG_INFO = {state:'ok', rows:n, err:''}; }catch(e){ console.warn(e); } }
+  parseAndBuild(p.master_csv);
+  V3.loaded = true;
+  v3afterData();
+}
+async function loadDataApi(){
+  await null; // tunggu seluruh skrip selesai dimuat
+  const btn = document.getElementById('syncBtn');
+  if(!V3.token){ const a = v3readAuth(); if(a){ V3.token=a.token; V3.user=a.user; v3renderUser(); } }
+  if(!V3.token){ v3showLogin(); await v3waitLogin(); }
+  btn.classList.add('spinning');
+  setLoadTxt('Mengambil data dari database AQUAMIN…');
+  try{
+    const r = await apiPost('data');
+    if(!r.ok){
+      if(r.auth===false){ V3.token=null; try{ localStorage.removeItem(V3_AUTH_KEY); }catch(e){} btn.classList.remove('spinning'); v3showLogin(r.error); await v3waitLogin(); return loadDataApi(); }
+      throw new Error(r.error||'Gagal');
+    }
+    try{ localStorage.setItem(V3_CACHE_KEY, JSON.stringify({t:Date.now(), p:r})); }catch(e){}
+    v3applyPayload(r);
+    document.getElementById('hdrStatus').textContent = `Sync ${new Date().toLocaleTimeString('id-ID')} · ${DATA.length} pit · database`;
+    showToast(`✓ ${DATA.length} pit dimuat dari database`,'ok');
+    v3flushOutbox();
+  }catch(e){
+    console.error(e);
+    let c=null; try{ c = JSON.parse(localStorage.getItem(V3_CACHE_KEY)||'null'); }catch(_){}
+    if(c && c.p){
+      try{ v3applyPayload(c.p); document.getElementById('hdrStatus').textContent = `⚠ Data cache (${Math.round((Date.now()-c.t)/60000)} menit lalu) · offline`; showToast('Gagal sync — menampilkan data cache terakhir','warn'); }
+      catch(e2){ console.error(e2); }
+    } else { showToast('Gagal memuat data — periksa koneksi','err'); setLoadTxt('Gagal memuat. Tap Sync untuk coba lagi.'); }
+  }
+  document.getElementById('loadScreen').classList.add('hide');
+  btn.classList.remove('spinning');
+}
+function v3afterData(){
+  v3fillPitLists();
+  if(activeTab==='proper') renderProper();
+  if(activeTab==='input') renderInput();
+}
+
+// ── Tabel input & antrean offline ────────────────────────────
+var V3_FORMS = {
+  elevasi: {label:'💧 Elevasi air', table:'elevasi', aspek:'Ketanggapan bencana', fields:[
+    {k:'Pit', l:'Pit / lokasi', t:'pit', req:1},
+    {k:'Tanggal pengukuran', l:'Tanggal & jam ukur', t:'datetime-local', req:1},
+    {k:'Elevasi air (m)', l:'Elevasi air (m)', t:'number', step:'0.01', req:1, hint:'Contoh: -12.45'},
+    {k:'Catatan', l:'Catatan', t:'textarea', wide:1}
+  ]},
+  pompa: {label:'⚙️ Operasi pompa', table:'pompa', aspek:'Efisiensi energi & emisi', fields:[
+    {k:'Tanggal', l:'Tanggal', t:'date', req:1},
+    {k:'Pit', l:'Pit / sump', t:'pit', req:1},
+    {k:'Kode Pompa', l:'Kode pompa', t:'text', hint:'Contoh: MF-420 #2'},
+    {k:'Penggerak', l:'Penggerak', t:'select', opts:['Diesel','Listrik']},
+    {k:'Jam Operasi', l:'Jam operasi (jam)', t:'number', step:'0.1', req:1, hint:'Dari hour meter'},
+    {k:'Debit (m3/jam)', l:'Debit (m³/jam)', t:'number', step:'1', hint:'Kosongkan bila belum diukur — dipakai nilai default'},
+    {k:'BBM (liter)', l:'Solar terpakai (liter)', t:'number', step:'1', show:{Penggerak:'Diesel'}},
+    {k:'Listrik (kWh)', l:'Listrik terpakai (kWh)', t:'number', step:'1', show:{Penggerak:'Listrik'}},
+    {k:'Catatan', l:'Catatan', t:'textarea', wide:1}
+  ]},
+  kualitas: {label:'🧪 Kualitas air', table:'kualitas', aspek:'Beban pencemar air', fields:[
+    {k:'Tanggal', l:'Tanggal sampling', t:'date', req:1},
+    {k:'Titik', l:'Titik penaatan / outlet', t:'pit', req:1, hint:'Nama outlet settling pond atau pit'},
+    {k:'Jenis Titik', l:'Jenis titik', t:'select', opts:['Outlet KPL / settling pond','Inlet','Sungai hulu','Sungai hilir','Pit / sump']},
+    {k:'pH', l:'pH', t:'number', step:'0.01', bm:'ph'},
+    {k:'TSS (mg/L)', l:'TSS (mg/L)', t:'number', step:'0.1', bm:'tss'},
+    {k:'Fe (mg/L)', l:'Fe total (mg/L)', t:'number', step:'0.01', bm:'fe'},
+    {k:'Mn (mg/L)', l:'Mn total (mg/L)', t:'number', step:'0.01', bm:'mn'},
+    {k:'Debit Keluar (m3/hari)', l:'Debit keluar (m³/hari)', t:'number', step:'1', hint:'Untuk menghitung beban pencemar'},
+    {k:'Metode', l:'Metode', t:'select', opts:['Uji cepat lapangan','Laboratorium terakreditasi']},
+    {k:'Catatan', l:'Catatan', t:'textarea', wide:1}
+  ]},
+  manfaat: {label:'♻️ Pemanfaatan air', table:'manfaat', aspek:'Efisiensi air', fields:[
+    {k:'Tanggal', l:'Tanggal', t:'date', req:1},
+    {k:'Sumber Pit', l:'Sumber air (pit / sump)', t:'pit'},
+    {k:'Penggunaan', l:'Dipakai untuk', t:'select', req:1, opts:['Penyiraman jalan (dust suppression)','Pencucian unit','Nursery / revegetasi','Air baku masyarakat','Lainnya']},
+    {k:'Volume (m3)', l:'Volume (m³)', t:'number', step:'1', req:1},
+    {k:'Ritase', l:'Ritase water truck', t:'number', step:'1', hint:'Opsional'},
+    {k:'Catatan', l:'Catatan', t:'textarea', wide:1}
+  ]}
+};
+function v3outbox(){ try{ return JSON.parse(localStorage.getItem(V3_OUTBOX_KEY)||'[]'); }catch(e){ return []; } }
+function v3setOutbox(a){ try{ localStorage.setItem(V3_OUTBOX_KEY, JSON.stringify(a)); }catch(e){} v3renderOutbox(); }
+async function v3flushOutbox(){
+  if(!API_URL || !V3.token) return;
+  let q = v3outbox(); if(!q.length) return;
+  const keep = []; let sent = 0;
+  for(const it of q){
+    try{ const r = await apiPost('submit', {table:it.table, row:it.row}); if(r.ok) sent++; else if(r.auth===false) keep.push(it); else { console.warn('Antrean ditolak', r.error); } }
+    catch(e){ keep.push(it); }
+  }
+  v3setOutbox(keep);
+  if(sent){ showToast(`✓ ${sent} input tertunda berhasil terkirim`,'ok'); }
+}
+window.addEventListener('online', ()=>v3flushOutbox());
+function v3renderOutbox(){
+  const el = document.getElementById('v3Outbox'); if(!el) return;
+  const n = v3outbox().length;
+  el.innerHTML = n ? `<span class="outbox">⏳ ${n} input menunggu sinyal — terkirim otomatis</span> <button class="hbtn" type="button" onclick="v3flushOutbox()">Kirim sekarang</button>` : '';
+}
+
+function v3pitNames(){
+  const s = new Set(); DATA.forEach(d=>{ const n=String(d['Pit']||'').trim(); if(n) s.add(n); });
+  V3.kualitas.forEach(r=>{ const n=String(r['Titik']||'').trim(); if(n) s.add(n); });
+  return [...s].sort((a,b)=>a.localeCompare(b,'id'));
+}
+function v3fillPitLists(){
+  const dl = document.getElementById('v3PitList'); if(!dl) return;
+  dl.innerHTML = v3pitNames().map(n=>`<option value="${v3esc(n)}">`).join('');
+}
+function v3bm(){
+  return {ph:[v3set('bm_ph_min',6), v3set('bm_ph_max',9)], tss:v3set('bm_tss',200), fe:v3set('bm_fe',7), mn:v3set('bm_mn',4)};
+}
+function v3bmCheck(kind, v){
+  if(v===null) return null; const B = v3bm();
+  if(kind==='ph') return v>=B.ph[0] && v<=B.ph[1];
+  return v <= B[kind];
+}
+function v3bmText(kind){ const B=v3bm(); return kind==='ph' ? `Baku mutu ${B.ph[0]}–${B.ph[1]}` : `Baku mutu ≤ ${B[kind]} mg/L`; }
+
+function renderInput(){
+  const box = document.getElementById('v3InputBody'); if(!box) return;
+  const F = V3_FORMS[V3.inputTab];
+  document.querySelectorAll('#v3InputSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.f===V3.inputTab?'true':'false'));
+  const canSend = API_URL && V3.user && ['admin','petugas'].includes(V3.user.peran);
+  const now = new Date(), p=n=>String(n).padStart(2,'0');
+  const nowLocal = `${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}T${p(now.getHours())}:${p(now.getMinutes())}`;
+  const fld = f=>{
+    const id = 'v3f_'+f.k.replace(/\W+/g,'_');
+    let input;
+    if(f.t==='pit') input = `<input id="${id}" name="${v3esc(f.k)}" list="v3PitList" autocomplete="off" ${f.req?'required':''}>`;
+    else if(f.t==='select') input = `<select id="${id}" name="${v3esc(f.k)}" ${f.req?'required':''}>${f.req?'':'<option value="">—</option>'}${f.opts.map(o=>`<option>${v3esc(o)}</option>`).join('')}</select>`;
+    else if(f.t==='textarea') input = `<textarea id="${id}" name="${v3esc(f.k)}" maxlength="500"></textarea>`;
+    else input = `<input id="${id}" name="${v3esc(f.k)}" type="${f.t==='number'?'text':f.t}" ${f.t==='number'?`inputmode="decimal"`:''} ${f.req?'required':''} value="${f.t==='date'?v3todayStr():f.t==='datetime-local'?nowLocal:''}">`;
+    const hint = f.bm ? `<span class="hint" data-bm="${f.bm}">${v3bmText(f.bm)}</span>` : f.hint ? `<span class="hint">${v3esc(f.hint)}</span>` : '';
+    return `<label class="fld${f.wide?' wide':''}" data-k="${v3esc(f.k)}"${f.show?` data-show='${JSON.stringify(f.show)}'`:''}>${v3esc(f.l)}${f.req?' *':''}${input}${hint}</label>`;
+  };
+  const recent = v3recent(V3.inputTab);
+  const note = !API_URL
+    ? `<div class="note-card warn"><b>Mode baca saja.</b> Input lapangan tersimpan ke database setelah backend Apps Script dipasang dan <code>API_URL</code> diisi (lihat <i>PANDUAN-PROPER.md</i>). Formulir di bawah bisa dicoba tetapi belum mengirim data.</div>`
+    : !canSend ? `<div class="note-card warn">Akun Anda berperan <b>${v3esc(V3.user?V3.user.peran:'—')}</b> — hanya admin dan petugas yang boleh menginput data.</div>` : '';
+  box.innerHTML = `
+    ${note}
+    <form class="chart-card" id="v3Form" novalidate>
+      <div class="section-head">${F.label} <span class="aspek" style="margin-left:auto;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--leaf-soft);color:var(--leaf)">${v3esc(F.aspek)}</span></div>
+      <div class="form-grid">${F.fields.map(fld).join('')}</div>
+      <div class="form-acts">
+        <button class="hbtn pri" type="submit" ${canSend?'':'disabled'}>Simpan</button>
+        <button class="hbtn" type="reset">Kosongkan</button>
+        <span id="v3Outbox"></span>
+      </div>
+    </form>
+    <div class="chart-card">
+      <div class="section-head">🕘 Input terakhir</div>
+      ${recent}
+    </div>`;
+  const form = document.getElementById('v3Form');
+  const applyShow = ()=>{
+    form.querySelectorAll('[data-show]').forEach(l=>{
+      const cond = JSON.parse(l.dataset.show); let ok = true;
+      for(const k in cond){ const el = form.querySelector(`[name="${k}"]`); if(el && el.value!==cond[k]) ok=false; }
+      l.style.display = ok ? '' : 'none';
+    });
+  };
+  form.addEventListener('change', applyShow); applyShow();
+  form.addEventListener('input', e=>{
+    const l = e.target.closest('.fld'); const h = l && l.querySelector('.hint[data-bm]'); if(!h) return;
+    const v = v3num(e.target.value), ok = v3bmCheck(h.dataset.bm, v);
+    h.className = 'hint' + (ok===null?'':ok?' ok':' bad');
+    h.textContent = ok===null ? v3bmText(h.dataset.bm) : (ok?'✓ Memenuhi ':'✕ Melebihi ') + v3bmText(h.dataset.bm).toLowerCase();
+  });
+  form.addEventListener('submit', v3submit);
+  v3renderOutbox();
+}
+async function v3submit(ev){
+  ev.preventDefault();
+  const form = ev.target, F = V3_FORMS[V3.inputTab], row = {};
+  for(const f of F.fields){
+    const lab = form.querySelector(`.fld[data-k="${CSS.escape(f.k)}"]`);
+    if(lab && lab.style.display==='none') continue;
+    const el = form.querySelector(`[name="${CSS.escape(f.k)}"]`); if(!el) continue;
+    const v = el.value.trim();
+    if(f.req && !v){ showToast(`"${f.l}" wajib diisi`,'warn'); el.focus(); return; }
+    if(f.t==='number' && v && v3num(v)===null){ showToast(`"${f.l}" harus angka`,'warn'); el.focus(); return; }
+    if(v) row[f.k] = f.t==='number' ? String(v3num(v)) : v;
+  }
+  if(V3.inputTab==='kualitas' && !['pH','TSS (mg/L)','Fe (mg/L)','Mn (mg/L)'].some(k=>row[k])){ showToast('Isi minimal satu parameter kualitas air','warn'); return; }
+  const btn = form.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Menyimpan…';
+  const local = Object.assign({}, row, {Petugas: V3.user?V3.user.nama:'', _pending:true});
+  try{
+    const r = await apiPost('submit', {table:F.table, row});
+    if(!r.ok){ showToast(r.error||'Gagal menyimpan','err'); return; }
+    delete local._pending;
+    showToast('✓ Tersimpan ke database','ok');
+  }catch(e){
+    const q = v3outbox(); q.push({table:F.table, row, t:Date.now()}); v3setOutbox(q);
+    showToast('Tidak ada sinyal — disimpan di perangkat, terkirim otomatis nanti','warn');
+  }finally{ btn.disabled = false; btn.textContent = 'Simpan'; }
+  v3pushLocal(F.table, local);
+  form.reset(); renderInput();
+}
+function v3pushLocal(table, row){
+  if(table==='pompa') V3.pompa.push(row);
+  else if(table==='kualitas') V3.kualitas.push(row);
+  else if(table==='manfaat') V3.manfaat.push(row);
+  else if(table==='elevasi'){
+    const k = pitKey(row['Pit']), t = parseDateFlex(row['Tanggal pengukuran'],'dmy') || new Date(), v = v3num(row['Elevasi air (m)']);
+    if(v!==null){ (LOG[k] = LOG[k]||[]).push({t, v, by:row.Petugas||'', note:row.Catatan||''}); LOG[k].sort((a,b)=>a.t-b.t); recomputeDerivedRisk(); buildAll(); }
+  }
+}
+function v3recent(kind){
+  let rows=[], cols=[];
+  if(kind==='elevasi'){
+    const all=[]; Object.keys(LOG).forEach(k=>LOG[k].forEach(e=>all.push({Pit:(DATA.find(d=>pitKey(d['Pit'])===k)||{})['Pit']||k, t:e.t, v:e.v, by:e.by})));
+    all.sort((a,b)=>b.t-a.t); rows = all.slice(0,6).map(e=>[e.Pit, e.t?e.t.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—', v3fmt(e.v,2)+' m', e.by||'—']);
+    cols=['Pit','Waktu','Elevasi','Petugas'];
+  } else {
+    const src = kind==='pompa'?V3.pompa:kind==='kualitas'?V3.kualitas:V3.manfaat;
+    const s = src.slice().sort((a,b)=>(v3date(b.Tanggal)||0)-(v3date(a.Tanggal)||0)).slice(0,6);
+    const dt = r=>{ const d=v3date(r.Tanggal); return d?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'}):'—'; };
+    if(kind==='pompa'){ cols=['Tanggal','Pit','Jam','BBM/kWh','Petugas']; rows=s.map(r=>[dt(r), r.Pit, v3fmt(v3num(r['Jam Operasi']),1), r['BBM (liter)']!==undefined&&r['BBM (liter)']!==''?v3fmt(v3num(r['BBM (liter)']))+' L':r['Listrik (kWh)']?v3fmt(v3num(r['Listrik (kWh)']))+' kWh':'—', r.Petugas||'—']); }
+    else if(kind==='kualitas'){ cols=['Tanggal','Titik','pH','TSS','Fe','Mn']; const c=(k,kind)=>{ const v=v3num(r_[k]); return v===null?'—':`<span class="${v3bmCheck(kind,v)?'ok-c':'bad-c'}">${v3fmt(v,2)}</span>`; }; var r_; rows=s.map(r=>{ r_=r; return [dt(r), r.Titik, c('pH','ph'), c('TSS (mg/L)','tss'), c('Fe (mg/L)','fe'), c('Mn (mg/L)','mn')]; }); }
+    else { cols=['Tanggal','Penggunaan','Volume','Petugas']; rows=s.map(r=>[dt(r), r.Penggunaan, v3fmt(v3num(r['Volume (m3)']))+' m³', r.Petugas||'—']); }
+  }
+  if(!rows.length) return `<div style="color:var(--t3);font-size:13px">Belum ada data. Input pertama akan tampil di sini.</div>`;
+  return `<div class="tblw"><table class="recent"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td>${(kind==='kualitas'&&i>1)?c:v3esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+// ═════════════ KINERJA LINGKUNGAN (PROPER) ═════════════
+var V3_CHARTS = {};
+function v3chart(id, cfg){
+  const cv = document.getElementById(id); if(!cv) return;
+  if(V3_CHARTS[id]){ try{ V3_CHARTS[id].destroy(); }catch(e){} }
+  const old = Chart.getChart(cv); if(old) old.destroy();
+  V3_CHARTS[id] = new Chart(cv, cfg);
+}
+function v3periodStart(){
+  const now = new Date();
+  if(V3.period==='all') return null;
+  if(V3.period==='ytd') return new Date(now.getFullYear(),0,1);
+  return new Date(now.getTime() - (+V3.period)*864e5);
+}
+function v3inPeriod(r){ const s = v3periodStart(), d = v3date(r.Tanggal); return d && (!s || d >= s); }
+
+// Data contoh — hanya untuk melihat tampilan, selalu diberi label jelas
+function v3demoData(){
+  let seed = 7; const rnd = ()=>{ seed = (seed*16807)%2147483647; return seed/2147483647; };
+  const pits = DATA.filter(d=>d._ll).slice(0,8), names = pits.length ? pits.map(d=>d['Pit']) : ['Sump A','Sump B','Sump C'];
+  const pompa=[], kual=[], manf=[], today=new Date();
+  for(let i=180;i>=0;i--){
+    const d = new Date(today.getTime()-i*864e5), ds = d.toISOString().slice(0,10), wet = 0.6+0.4*Math.sin(i/28);
+    names.slice(0,5).forEach((n,j)=>{
+      const jam = Math.round((6+rnd()*10)*wet*10)/10, eff = i<90 ? 1 : 1.18; // 3 bulan terakhir lebih efisien
+      pompa.push({Tanggal:ds, Pit:n, 'Kode Pompa':'P-'+(j+1), Penggerak: j===4?'Listrik':'Diesel', 'Jam Operasi':jam, 'Debit (m3/jam)':420+j*30,
+        'BBM (liter)': j===4?'':Math.round(jam*38*eff), 'Listrik (kWh)': j===4?Math.round(jam*95):'', Petugas:'(contoh)'});
+    });
+    if(i%7===0) ['Outlet SP-1','Outlet SP-2'].forEach((t,j)=>kual.push({Tanggal:ds, Titik:t, 'Jenis Titik':'Outlet KPL / settling pond', pH:(6.4+rnd()*1.6).toFixed(2), 'TSS (mg/L)':Math.round((i<90?40:90)+rnd()*120), 'Fe (mg/L)':(0.5+rnd()*3).toFixed(2), 'Mn (mg/L)':(0.3+rnd()*2.4).toFixed(2), 'Debit Keluar (m3/hari)':Math.round(3000+rnd()*4000), Metode:'Laboratorium terakreditasi'}));
+    manf.push({Tanggal:ds, 'Sumber Pit':names[0], Penggunaan: rnd()<.75?'Penyiraman jalan (dust suppression)':'Nursery / revegetasi', 'Volume (m3)':Math.round((i<90?3200:1800)+rnd()*900), Ritase:Math.round(20+rnd()*10)});
+  }
+  const ctr = pits.length ? pits[0]._ll : [-3.75,115.6];
+  const desa = ['Desa Contoh Satu','Desa Contoh Dua','Desa Contoh Tiga'].map((n,k)=>({'Nama Desa':n, Area: pits[k]?(pits[k]['Area']||''):'', Lat:ctr[0]+(k-1)*0.03, Lon:ctr[1]+0.04+k*0.01, 'Pit Terkait': names.slice(k,k+2).join(', ')}));
+  return {pompa, kualitas:kual, manfaat:manf, desa, peringatan:[{Waktu:new Date(today-2*864e5).toISOString(), Wilayah:'Desa Contoh Dua', Status:'WASPADA', Pesan:'prakiraan hujan 63 mm dalam 3 hari', 'Dikirim Ke':'(contoh)'}],
+    settings:Object.assign({}, V3.settings, {baseline_bbm_l_per_1000m3: V3.settings.baseline_bbm_l_per_1000m3||'95', baseline_tss_mgL: V3.settings.baseline_tss_mgL||'140', baseline_tahun: V3.settings.baseline_tahun||'(contoh)'})};
+}
+function v3src(){ return V3.demo ? (V3._demo = V3._demo || v3demoData()) : V3; }
+
+function v3metrics(){
+  const S = v3src(), set = k=>{ const v=v3num(S.settings[k]); return v; };
+  const defQ = set('debit_pompa_default') || 450;
+  const pom = S.pompa.filter(v3inPeriod);
+  let m3=0, bbm=0, kwh=0, jam=0, m3d=0, m3e=0;
+  const byMonth = {};
+  pom.forEach(r=>{
+    const j = v3num(r['Jam Operasi'])||0, q = v3num(r['Debit (m3/jam)'])||defQ, v = j*q;
+    const l = v3num(r['BBM (liter)'])||0, k = v3num(r['Listrik (kWh)'])||0;
+    m3+=v; bbm+=l; kwh+=k; jam+=j; if(l) m3d+=v; if(k) m3e+=v;
+    const d = v3date(r.Tanggal), key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    const b = byMonth[key] = byMonth[key] || {m3:0,bbm:0,kwh:0,m3d:0,reuse:0};
+    b.m3+=v; b.bbm+=l; b.kwh+=k; if(l) b.m3d+=v;
+  });
+  const reuseRows = S.manfaat.filter(v3inPeriod);
+  let reuse = 0; reuseRows.forEach(r=>{ const v=v3num(r['Volume (m3)'])||0; reuse+=v; const d=v3date(r.Tanggal), key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); (byMonth[key]=byMonth[key]||{m3:0,bbm:0,kwh:0,m3d:0,reuse:0}).reuse+=v; });
+  const feS = set('fe_solar_kgco2_l') || 2.66, feL = set('fe_listrik_kgco2_kwh');
+  const co2 = (bbm*feS + (feL?kwh*feL:0))/1000;
+  const intB = m3d ? bbm/m3d*1000 : null, intE = m3e ? kwh/m3e*1000 : null;
+  const baseB = set('baseline_bbm_l_per_1000m3'), baseE = set('baseline_kwh_per_1000m3');
+  const saveL = (baseB && intB!==null) ? (baseB-intB)*m3d/1000 : null;
+  const saveK = (baseE && intE!==null) ? (baseE-intE)*m3e/1000 : null;
+  const saveCO2 = (saveL!==null || saveK!==null) ? ((saveL||0)*feS + (feL&&saveK?saveK*feL:0))/1000 : null;
+  // kualitas
+  const kq = S.kualitas.filter(v3inPeriod);
+  let tests=0, pass=0, loadSum=0, loadN=0, tssSum=0, tssN=0;
+  kq.forEach(r=>{
+    [['pH','ph'],['TSS (mg/L)','tss'],['Fe (mg/L)','fe'],['Mn (mg/L)','mn']].forEach(([k,kind])=>{ const v=v3num(r[k]); if(v!==null){ tests++; if(v3bmCheck(kind,v)) pass++; } });
+    const t = v3num(r['TSS (mg/L)']), q = v3num(r['Debit Keluar (m3/hari)']);
+    if(t!==null){ tssSum+=t; tssN++; }
+    if(t!==null && q!==null){ loadSum += t*q/1000; loadN++; }
+  });
+  const tssAvg = tssN ? tssSum/tssN : null, baseT = set('baseline_tss_mgL');
+  return {m3, bbm, kwh, jam, m3d, m3e, co2, intB, intE, baseB, baseE, saveL, saveK, saveCO2, feS, feL, reuse, reusePct: m3?reuse/m3*100:null,
+    tests, pass, compl: tests?pass/tests*100:null, loadDay: loadN?loadSum/loadN:null, tssAvg, baseT, tssRed: (baseT&&tssAvg!==null)?(baseT-tssAvg)/baseT*100:null,
+    byMonth, nPompa:pom.length, nKual:kq.length, nManf:reuseRows.length, S};
+}
+
+// Rencana aksi pompa 3 hari: hujan prakiraan × daerah tangkapan vs ruang tampung
+function v3pumpPlan(){
+  const S = v3src(), set = k=>v3num(S.settings[k]);
+  const f3 = getStationForecast3dMap(), C = set('koef_limpasan') || 0.8, Fk = set('faktor_tangkapan') || 1.3, defQ = set('debit_pompa_default') || 450;
+  const lph = set('bbm_pompa_default_l_jam');
+  const qByPit = {}; S.pompa.forEach(r=>{ const q=v3num(r['Debit (m3/jam)']), j=v3num(r['Jam Operasi']), l=v3num(r['BBM (liter)']); const k=pitKey(r.Pit); const o=qByPit[k]=qByPit[k]||{q:[],lph:[]}; if(q) o.q.push(q); if(j&&l) o.lph.push(l/j); });
+  const avg = a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const rows = [];
+  DATA.forEach((d,idx)=>{
+    const p = (typeof sim3dFor==='function') ? sim3dFor(d) : null; if(!p || !p.curve || !p.curve.length) return;
+    if(p.fit==='below' || p.fit==='nobasin') return;
+    if(/culvert|outlet|inlet|paritan|overflow|spillway/i.test(String(d['Pit']||''))) return; // titik saluran, bukan tampungan yang dipompa
+    const r = currentReading(d); if(r.v===null) return;
+    const th = pitThresholds(d); let lim = th.waspada, limLbl = 'waspada';
+    if(lim===null){ lim = (th.overflow!==null ? th.overflow : p.spill) - 0.5; limLbl = 'spill − 0,5 m'; }
+    const st = d._nearestStation && f3[d._nearestStation.name]!==undefined ? f3[d._nearestStation.name] : null;
+    const areaSpill = (()=>{ let a=0; p.curve.forEach(c=>{ if(c[0]<=p.spill) a=c[1]; }); return a; })();
+    const inflow = st===null ? null : st/1000 * areaSpill * Fk * C;
+    const room = Math.max(0, (sim3dVolAt(p, lim)||0) - (sim3dVolAt(p, r.v)||0));
+    const over = r.v >= lim;
+    const pumps = Math.max(1, Math.round(v3num(d['Jumlah Pompa Aktif'])||1));
+    const pq = (qByPit[pitKey(d['Pit'])] && avg(qByPit[pitKey(d['Pit'])].q)) || defQ;
+    const pl = (qByPit[pitKey(d['Pit'])] && avg(qByPit[pitKey(d['Pit'])].lph)) || lph;
+    let need = null, jam = null, act, lvl;
+    if(inflow===null){ act = 'Prakiraan hujan belum tersedia'; lvl = 0; }
+    else {
+      need = Math.max(0, inflow - room + (over ? (sim3dVolAt(p, r.v)||0) - (sim3dVolAt(p, lim)||0) : 0));
+      jam = need / (pq*pumps);
+      if(need<=0){ act = 'Ruang tampung cukup — pompa bisa ditunda / dikurangi'; lvl = 1; }
+      else if(jam <= 24){ act = `Pompa ±${v3fmt(Math.ceil(jam))} jam dalam 3 hari`; lvl = 2; }
+      else { act = `Prioritas: pompa ±${v3fmt(Math.ceil(jam))} jam (${pumps} pompa) — pertimbangkan tambah pompa`; lvl = 3; }
+    }
+    rows.push({idx, d, name:d['Pit'], v:r.v, lim, limLbl, rain:st, inflow, room, need, jam, pumps, pq, bbm: (jam!==null && pl) ? jam*pumps*pl : null, act, lvl});
+  });
+  rows.sort((a,b)=>b.lvl-a.lvl || (b.jam||0)-(a.jam||0));
+  return rows;
+}
+
+// Status desa untuk peringatan dini (logika sama dengan server)
+var V3_RANK = {'AMAN':0,'TIDAK ADA DATA':0,'WASPADA':1,'SIAGA':2,'BAHAYA':3};
+var V3_SCOL = {'AMAN':'#1E9B62','TIDAK ADA DATA':'#8D9BB3','WASPADA':'#E0A100','SIAGA':'#E8720C','BAHAYA':'#D64545'};
+function v3pitStatus(d){
+  const r = currentReading(d), th = pitThresholds(d);
+  if(r.v===null) return 'TIDAK ADA DATA';
+  if(th.overflow!==null && r.v>=th.overflow) return 'BAHAYA';
+  if(d._sk==='overflow') return 'BAHAYA';
+  if(th.waspada!==null && r.v>=th.waspada) return 'WASPADA';
+  return 'AMAN';
+}
+function v3desaStatus(){
+  const S = v3src(), f3 = getStationForecast3dMap();
+  const wasp = v3num(S.settings.ambang_hujan_waspada_mm) || 50, siag = v3num(S.settings.ambang_hujan_siaga_mm) || 100;
+  return S.desa.map(r=>{
+    const lat = v3num(r.Lat), lon = v3num(r.Lon), ll = (lat!==null&&lon!==null)?[lat,lon]:null;
+    const pits = String(r['Pit Terkait']||'').split(/[,;]/).map(pitKey).filter(Boolean);
+    let st = 'AMAN'; const why = [];
+    pits.forEach(k=>{ const d = DATA.find(x=>pitKey(x['Pit'])===k); if(!d) return; const s = v3pitStatus(d); if(V3_RANK[s]>V3_RANK[st]) st=s; if(V3_RANK[s]>=1) why.push(`${d['Pit']} ${s.toLowerCase()}`); });
+    const ns = ll ? findNearestStation(ll) : null, h = ns && f3[ns.name]!==undefined ? f3[ns.name] : null;
+    if(h!==null && h>=siag && V3_RANK[st]<2){ st='SIAGA'; why.push(`hujan ${Math.round(h)} mm/3 hari`); }
+    else if(h!==null && h>=wasp && V3_RANK[st]<1){ st='WASPADA'; why.push(`hujan ${Math.round(h)} mm/3 hari`); }
+    return {nama:r['Nama Desa'], area:r.Area, ll, st, why, rain:h, pits:r['Pit Terkait']};
+  });
+}
+
+function renderProper(){
+  const box = document.getElementById('v3ProperBody'); if(!box) return;
+  if(!DATA.length){ box.innerHTML = '<div class="chart-card site-empty"><b>Memuat data…</b></div>'; return; }
+  const M = v3metrics(), S = M.S, plan = v3pumpPlan(), desa = v3desaStatus();
+  const hasOps = (V3.pompa.length+V3.kualitas.length+V3.manfaat.length+V3.desa.length) > 0;
+  const periodLbl = {30:'30 hari terakhir',90:'90 hari terakhir',ytd:'tahun ini',all:'seluruh data'}[V3.period];
+  const cmp = (pct, good)=> pct===null ? '' : `<small class="${(good?pct>=0:pct<=0)?'up':'dn'}">${pct>=0?'▼':'▲'} ${v3fmt(Math.abs(pct),1)}% vs baseline</small>`;
+  const intPct = (M.baseB && M.intB!==null) ? (M.baseB-M.intB)/M.baseB*100 : null;
+  const planSave = plan.filter(r=>r.lvl===1).length;
+  const planBBM = plan.reduce((a,r)=>a+(r.bbm||0),0);
+  const desaWarn = desa.filter(x=>V3_RANK[x.st]>=1).length;
+  box.innerHTML = `
+  ${V3.demo ? `<div class="demo-flag">⚠ DATA CONTOH — angka di halaman ini rekaan untuk melihat tampilan, bukan data operasi. <button class="hbtn" type="button" onclick="v3toggleDemo()">Matikan</button></div>` : ''}
+  <div class="pr-hero">
+    <div class="pr-tags"><span>⚡ Efisiensi energi & emisi</span><span>💧 Efisiensi air & beban pencemar</span><span>📢 Peringatan dini masyarakat</span><span>🚨 Ketanggapan bencana</span></div>
+    <h2>Kinerja Lingkungan Pengelolaan Air Tambang</h2>
+    <p>Satu sistem yang menghubungkan elevasi air, prakiraan hujan, dan model 3D cekungan untuk menjadwalkan pompa secukupnya, memantau air yang dibuang dan dimanfaatkan, serta memberi peringatan dini ke desa sekitar.</p>
+    <div class="seg pr-noprint" role="group" aria-label="Periode">${[['30','30 hari'],['90','90 hari'],['ytd','Tahun ini'],['all','Semua']].map(([k,l])=>`<button type="button" aria-pressed="${V3.period===k}" onclick="V3.period='${k}';renderProper()">${l}</button>`).join('')}</div>
+  </div>
+  ${!hasOps && !V3.demo ? `<div class="note-card pr-noprint"><b>Belum ada data operasi.</b> Saat ini baru elevasi air yang tercatat. Mulai catat <i>operasi pompa</i>, <i>kualitas air</i>, <i>pemanfaatan air</i>, dan daftar <i>desa</i> lewat tab <b>Input</b> (atau langsung di Google Sheets) — angka di halaman ini akan terisi otomatis. <br><button class="hbtn" type="button" style="margin-top:8px" onclick="v3toggleDemo()">Lihat dengan data contoh</button> <button class="hbtn" type="button" style="margin-top:8px" onclick="goTab('input')">Buka formulir input</button></div>` : ''}
+  <div class="impact">
+    <div class="imp"><div class="ic">💧</div><span>Air dipompa · ${periodLbl}</span><b>${v3fmt(M.m3)} m³</b><small>${v3fmt(M.jam)} jam operasi · ${M.nPompa} catatan</small></div>
+    <div class="imp"><div class="ic">⛽</div><span>Intensitas solar</span><b>${M.intB===null?'—':v3fmt(M.intB,1)+' L'}</b><small>per 1.000 m³ air${M.baseB?` · baseline ${v3fmt(M.baseB,1)} L`:''}</small>${cmp(intPct,true)}</div>
+    <div class="imp"><div class="ic">🌍</div><span>Emisi pompa</span><b>${v3fmt(M.co2,1)} tCO₂</b><small>${v3fmt(M.bbm)} L solar${M.kwh?` · ${v3fmt(M.kwh)} kWh${M.feL?'':' (faktor grid belum diisi)'}`:''}</small>${M.saveCO2!==null?`<small class="${M.saveCO2>=0?'up':'dn'}">${M.saveCO2>=0?'Hemat':'Tambahan'} ${v3fmt(Math.abs(M.saveCO2),1)} tCO₂ · ${v3fmt(Math.abs(M.saveL||0))} L solar</small>`:''}</div>
+    <div class="imp"><div class="ic">♻️</div><span>Air dimanfaatkan ulang</span><b>${v3fmt(M.reuse)} m³</b><small>${M.reusePct===null?'—':v3fmt(M.reusePct,1)+'% dari air yang dipompa'}</small></div>
+    <div class="imp"><div class="ic">🧪</div><span>Ketaatan baku mutu</span><b>${M.compl===null?'—':v3fmt(M.compl,1)+'%'}</b><small>${M.pass}/${M.tests} parameter memenuhi · ${M.nKual} sampel</small></div>
+    <div class="imp"><div class="ic">🏭</div><span>Beban TSS ke badan air</span><b>${M.loadDay===null?'—':v3fmt(M.loadDay,1)+' kg/hari'}</b><small>rata-rata TSS ${M.tssAvg===null?'—':v3fmt(M.tssAvg,1)+' mg/L'}</small>${cmp(M.tssRed,true)}</div>
+    <div class="imp"><div class="ic">📢</div><span>Desa terpantau</span><b>${desa.length}</b><small>${desaWarn?`<span class="bad-c">${desaWarn} perlu waspada saat ini</span>`:'semua aman saat ini'} · ${S.peringatan.length} peringatan terkirim</small></div>
+  </div>
+
+  <div class="chart-card pr-sec">
+    <span class="aspek">⚡ Efisiensi energi · 🚨 Ketanggapan bencana</span>
+    <h3>Rencana aksi pompa 3 hari</h3>
+    <p class="lead">Hanya sump/pit tampungan (titik culvert/saluran tidak dihitung). Hujan prakiraan 3 hari (stasiun terdekat) × daerah tangkapan × koefisien limpasan dibandingkan dengan ruang tampung sampai batas waspada, dihitung dari kurva volume model 3D kontur. Pit yang ruangnya cukup tidak perlu dipompa — solar dan emisi tidak terbuang.</p>
+    ${plan.length ? `<div class="impact" style="margin-bottom:12px">
+      <div class="imp"><span>Pit dianalisis</span><b>${plan.length}</b><small>punya model 3D & elevasi terkini</small></div>
+      <div class="imp"><span>Bisa ditunda</span><b class="ok-c">${planSave}</b><small>ruang tampung cukup untuk hujan 3 hari</small></div>
+      <div class="imp"><span>Perlu dipompa</span><b>${plan.filter(r=>r.lvl>=2).length}</b><small>${planBBM?`perkiraan ${v3fmt(planBBM)} L solar`:'isi konsumsi L/jam untuk estimasi solar'}</small></div>
+    </div>
+    <div class="tblw"><table class="ptbl"><thead><tr><th>Pit</th><th>Elevasi kini</th><th>Batas</th><th>Hujan 3 hr</th><th>Air masuk</th><th>Ruang tersisa</th><th>Rekomendasi</th></tr></thead><tbody>
+    ${plan.map(r=>`<tr><td class="l"><a href="#" onclick="openSite(${r.idx});return false" style="color:var(--blue);font-weight:600;text-decoration:none">${v3esc(r.name)}</a></td><td>${v3fmt(r.v,2)} m</td><td title="${r.limLbl}">${v3fmt(r.lim,2)} m</td><td>${r.rain===null?'—':v3fmt(r.rain,1)+' mm'}</td><td>${r.inflow===null?'—':v3fmt(r.inflow)+' m³'}</td><td>${v3fmt(r.room)} m³</td><td class="l"><span class="pill" style="background:${['#8D9BB3','#1E9B62','#E0A100','#D64545'][r.lvl]}">${['—','Tunda','Pompa','Prioritas'][r.lvl]}</span> ${v3esc(r.act)}</td></tr>`).join('')}
+    </tbody></table></div>` : `<div class="note-card">Belum ada pit yang bisa dihitung. Rencana aksi butuh model 3D kontur (folder <code>sim3d/data</code>), elevasi terkini, dan prakiraan hujan.</div>`}
+  </div>
+
+  <div class="two">
+    <div class="chart-card pr-sec"><span class="aspek">⚡ Efisiensi energi & emisi</span><h3>Solar & intensitas pompa per bulan</h3><p class="lead">Batang: solar (L). Garis: liter per 1.000 m³ air dipompa — makin rendah makin efisien.</p><div class="chart-box"><canvas id="v3cEnergy"></canvas></div></div>
+    <div class="chart-card pr-sec"><span class="aspek">💧 Efisiensi air</span><h3>Air dipompa vs dimanfaatkan</h3><p class="lead">Air tambang yang dipakai ulang (penyiraman jalan, nursery, dll.) mengurangi pengambilan air baku dan volume yang dibuang.</p><div class="chart-box"><canvas id="v3cWater"></canvas></div></div>
+  </div>
+
+  <div class="chart-card pr-sec">
+    <span class="aspek">💧 Beban pencemar air</span>
+    <h3>Kualitas air di titik penaatan</h3>
+    <p class="lead">Hasil terakhir tiap titik dibanding baku mutu (pH ${v3bm().ph.join('–')}, TSS ≤ ${v3bm().tss}, Fe ≤ ${v3bm().fe}, Mn ≤ ${v3bm().mn} mg/L — dapat diubah di tab <i>Pengaturan</i> Google Sheets).</p>
+    ${v3qualityTable(S)}
+  </div>
+
+  <div class="chart-card pr-sec">
+    <span class="aspek">📢 Peringatan dini masyarakat</span>
+    <h3>Status desa sekitar tambang</h3>
+    <p class="lead">Status naik ke <b>WASPADA/SIAGA</b> bila air di pit terkait mendekati batas atau prakiraan hujan 3 hari melampaui ambang. Saat status memburuk, backend mengirim pesan otomatis ke grup internal dan kanal warga; halaman publik terbatas menampilkan status tanpa angka elevasi.</p>
+    <div class="two"><div id="v3DesaMap" style="height:300px;border-radius:14px;overflow:hidden"></div>
+    <div>${desa.length ? `<div class="tblw"><table class="ptbl" style="min-width:0"><thead><tr><th>Desa</th><th>Status</th><th>Penyebab</th></tr></thead><tbody>${desa.map(x=>`<tr><td class="l">${v3esc(x.nama)}</td><td><span class="pill" style="background:${V3_SCOL[x.st]}">${x.st}</span></td><td class="l">${v3esc(x.why.join('; ')||'—')}</td></tr>`).join('')}</tbody></table></div>` : `<div class="note-card">Isi tab <b>Desa</b> di Google Sheets (nama, koordinat, pit terkait) untuk mengaktifkan peringatan dini.</div>`}
+    ${S.peringatan.length?`<div class="section-head" style="margin-top:14px">Riwayat peringatan</div><div class="tblw"><table class="ptbl" style="min-width:0"><tbody>${S.peringatan.slice(-6).reverse().map(w=>`<tr><td>${fmtD(w.Waktu)}</td><td class="l">${v3esc(w.Wilayah)}</td><td><span class="pill" style="background:${V3_SCOL[w.Status]||'#8D9BB3'}">${v3esc(w.Status)}</span></td></tr>`).join('')}</tbody></table></div>`:''}
+    </div></div>
+  </div>
+
+  <div class="chart-card pr-sec">
+    <h3>Ringkasan untuk dokumen PROPER</h3>
+    <p class="lead">Narasi otomatis dari angka di atas. Periksa dan lengkapi sebelum dipakai dalam DRKPL / laporan inovasi.</p>
+    <div class="narasi" id="v3Narasi">${v3esc(v3narasi(M, plan, desa, periodLbl))}</div>
+    <div class="form-acts pr-noprint" style="margin-top:10px">
+      <button class="hbtn pri" type="button" onclick="v3copyNarasi()">Salin narasi</button>
+      <button class="hbtn" type="button" onclick="v3exportProper()">Unduh CSV ringkasan</button>
+      <button class="hbtn" type="button" onclick="window.print()">Cetak / PDF</button>
+      ${V3.demo?'':`<button class="hbtn" type="button" onclick="v3toggleDemo()">Coba data contoh</button>`}
+    </div>
+  </div>`;
+  v3drawProperCharts(M);
+  v3drawDesaMap(desa);
+}
+function v3qualityTable(S){
+  const last = {};
+  S.kualitas.forEach(r=>{ const k=String(r.Titik||'').trim(); if(!k) return; const d=v3date(r.Tanggal); if(!last[k] || (d && d>last[k]._d)) last[k]=Object.assign({_d:d}, r); });
+  const keys = Object.keys(last); if(!keys.length) return `<div class="note-card">Belum ada hasil uji. Catat lewat tab <b>Input → Kualitas air</b>.</div>`;
+  const c = (r,k,kind)=>{ const v=v3num(r[k]); return v===null?'—':`<span class="${v3bmCheck(kind,v)?'ok-c':'bad-c'}">${v3fmt(v,2)}</span>`; };
+  return `<div class="tblw"><table class="ptbl"><thead><tr><th>Titik</th><th>Tanggal</th><th>pH</th><th>TSS</th><th>Fe</th><th>Mn</th><th>Debit (m³/hr)</th><th>Beban TSS</th></tr></thead><tbody>${keys.sort().map(k=>{ const r=last[k], t=v3num(r['TSS (mg/L)']), q=v3num(r['Debit Keluar (m3/hari)']); return `<tr><td class="l">${v3esc(k)}</td><td>${r._d?r._d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'2-digit'}):'—'}</td><td>${c(r,'pH','ph')}</td><td>${c(r,'TSS (mg/L)','tss')}</td><td>${c(r,'Fe (mg/L)','fe')}</td><td>${c(r,'Mn (mg/L)','mn')}</td><td>${v3fmt(q)}</td><td>${t!==null&&q!==null?v3fmt(t*q/1000,1)+' kg/hr':'—'}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function v3drawProperCharts(M){
+  const keys = Object.keys(M.byMonth).sort(), C = CT();
+  const lbl = keys.map(k=>{ const [y,m]=k.split('-'); return new Date(+y,+m-1,1).toLocaleDateString('id-ID',{month:'short',year:'2-digit'}); });
+  const base = {responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:C.leg, boxWidth:12}}, datalabels:{display:false}, tooltip:{backgroundColor:C.tip, titleColor:C.tipT, bodyColor:C.tipB}}, scales:{x:{ticks:{color:C.tick}, grid:{color:C.grid}}}};
+  v3chart('v3cEnergy', {type:'bar', data:{labels:lbl, datasets:[
+    {label:'Solar (L)', data:keys.map(k=>Math.round(M.byMonth[k].bbm)), backgroundColor:'rgba(47,111,214,.55)', borderRadius:6, yAxisID:'y'},
+    {type:'line', label:'L / 1.000 m³', data:keys.map(k=>{ const b=M.byMonth[k]; return b.m3d?+(b.bbm/b.m3d*1000).toFixed(1):null; }), borderColor:'#1E9B62', backgroundColor:'#1E9B62', tension:.3, yAxisID:'y1'},
+    ...(M.baseB?[{type:'line', label:'Baseline', data:keys.map(()=>M.baseB), borderColor:'#D64545', borderDash:[6,4], pointRadius:0, yAxisID:'y1'}]:[])
+  ]}, options:Object.assign({}, base, {scales:{x:base.scales.x, y:{ticks:{color:C.tick}, grid:{color:C.grid}, title:{display:true,text:'liter',color:C.tick}}, y1:{position:'right', ticks:{color:C.tick}, grid:{display:false}, title:{display:true,text:'L / 1.000 m³',color:C.tick}}}})});
+  v3chart('v3cWater', {type:'bar', data:{labels:lbl, datasets:[
+    {label:'Dipompa (m³)', data:keys.map(k=>Math.round(M.byMonth[k].m3)), backgroundColor:'rgba(47,111,214,.45)', borderRadius:6},
+    {label:'Dimanfaatkan (m³)', data:keys.map(k=>Math.round(M.byMonth[k].reuse)), backgroundColor:'rgba(30,155,98,.75)', borderRadius:6}
+  ]}, options:Object.assign({}, base, {scales:{x:base.scales.x, y:{ticks:{color:C.tick}, grid:{color:C.grid}}}})});
+}
+var V3_DMAP = null;
+function v3drawDesaMap(desa){
+  const el = document.getElementById('v3DesaMap'); if(!el) return;
+  if(V3_DMAP){ try{ V3_DMAP.remove(); }catch(e){} V3_DMAP=null; }
+  V3_DMAP = L.map(el, {zoomControl:true, attributionControl:false});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(document.documentElement.dataset.theme==='light'?'light_all':'dark_all')+'/{z}/{x}/{y}{r}.png', {maxZoom:18}).addTo(V3_DMAP);
+  const pts = [];
+  DATA.forEach(d=>{ if(!d._ll) return; const s=v3pitStatus(d); L.circleMarker(d._ll,{radius:4, color:V3_SCOL[s], weight:1, fillOpacity:.6}).bindTooltip(String(d['Pit'])).addTo(V3_DMAP); pts.push(d._ll); });
+  desa.forEach(x=>{ if(!x.ll) return; L.circleMarker(x.ll,{radius:10, color:'#fff', weight:2, fillColor:V3_SCOL[x.st], fillOpacity:.95}).bindTooltip(`<b>${v3esc(x.nama)}</b><br>${x.st}`).addTo(V3_DMAP); pts.push(x.ll); });
+  if(pts.length) V3_DMAP.fitBounds(L.latLngBounds(pts).pad(.15)); else V3_DMAP.setView([-3.75,115.6],10);
+  setTimeout(()=>V3_DMAP && V3_DMAP.invalidateSize(), 120);
+}
+function v3narasi(M, plan, desa, periodLbl){
+  const L_ = [];
+  L_.push(`AQUAMIN — Sistem pemantauan & pengelolaan air tambang terintegrasi (${periodLbl}).`);
+  L_.push('');
+  L_.push(`1. Efisiensi energi & penurunan emisi: ${v3fmt(M.m3)} m³ air dipompa dengan ${v3fmt(M.jam)} jam operasi, ${v3fmt(M.bbm)} liter solar${M.kwh?` dan ${v3fmt(M.kwh)} kWh listrik`:''}. Intensitas ${M.intB===null?'belum dapat dihitung':v3fmt(M.intB,1)+' L solar per 1.000 m³'}${M.baseB?` (baseline ${v3fmt(M.baseB,1)} L)`:''}. Emisi ${v3fmt(M.co2,1)} tCO₂ (faktor solar ${M.feS} kg CO₂/L).${M.saveCO2!==null?` Dibanding baseline, ${M.saveCO2>=0?'penghematan':'kenaikan'} ${v3fmt(Math.abs(M.saveL||0))} L solar setara ${v3fmt(Math.abs(M.saveCO2),1)} tCO₂.`:' Isi baseline intensitas pada tab Pengaturan untuk menghitung penghematan absolut.'}`);
+  L_.push(`   Rencana aksi pompa berbasis prakiraan hujan dan model volume 3D menganalisis ${plan.length} pit; ${plan.filter(r=>r.lvl===1).length} di antaranya memiliki ruang tampung cukup sehingga pemompaan dapat ditunda.`);
+  L_.push(`2. Efisiensi air & penurunan beban pencemar: ${v3fmt(M.reuse)} m³ air tambang dimanfaatkan ulang${M.reusePct===null?'':` (${v3fmt(M.reusePct,1)}% dari air dipompa)`}. Ketaatan baku mutu ${M.compl===null?'—':v3fmt(M.compl,1)+'%'} (${M.pass}/${M.tests} parameter). Rata-rata TSS outlet ${M.tssAvg===null?'—':v3fmt(M.tssAvg,1)+' mg/L'}${M.tssRed!==null?`, turun ${v3fmt(M.tssRed,1)}% dari baseline ${v3fmt(M.baseT,1)} mg/L`:''}; beban TSS rata-rata ${M.loadDay===null?'—':v3fmt(M.loadDay,1)+' kg/hari'}.`);
+  L_.push(`3. Peringatan dini masyarakat: ${desa.length} desa terhubung ke status pit dan prakiraan hujan; ${M.S.peringatan.length} peringatan otomatis tercatat. Warga dapat memantau status melalui halaman publik tanpa membuka data operasional.`);
+  L_.push(`4. Ketanggapan bencana internal: ${DATA.length} titik elevasi dipantau dengan notifikasi otomatis (Telegram/WhatsApp) saat mendekati batas waspada/overflow, simulasi genangan 3D berbasis kontur, dan input lapangan yang tetap tersimpan saat tanpa sinyal.`);
+  if(V3.demo) L_.unshift('[DATA CONTOH — JANGAN DIGUNAKAN UNTUK LAPORAN]');
+  return L_.join('\n');
+}
+function v3copyNarasi(){
+  const t = document.getElementById('v3Narasi').textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>showToast('✓ Narasi disalin','ok')).catch(()=>showToast('Salin manual dari kotak narasi','warn'));
+}
+function v3exportProper(){
+  const M = v3metrics(), keys = Object.keys(M.byMonth).sort();
+  const rows = [['Bulan','Air dipompa (m3)','Solar (L)','Listrik (kWh)','Intensitas solar (L/1000 m3)','Air dimanfaatkan (m3)']];
+  keys.forEach(k=>{ const b=M.byMonth[k]; rows.push([k, Math.round(b.m3), Math.round(b.bbm), Math.round(b.kwh), b.m3d?(b.bbm/b.m3d*1000).toFixed(2):'', Math.round(b.reuse)]); });
+  rows.push([]); rows.push(['Ringkasan','']); rows.push(['Emisi (tCO2)', M.co2.toFixed(2)]); rows.push(['Ketaatan baku mutu (%)', M.compl===null?'':M.compl.toFixed(1)]); rows.push(['Beban TSS (kg/hari)', M.loadDay===null?'':M.loadDay.toFixed(1)]);
+  if(V3.demo) rows.unshift(['DATA CONTOH — bukan data asli']);
+  downloadText('aquamin-kinerja-lingkungan-'+v3todayStr()+'.csv', rows.map(r=>r.map(csvCell).join(',')).join('\n'), 'text/csv');
+}
+function v3toggleDemo(){ V3.demo = !V3.demo; V3._demo = null; renderProper(); }
+
+// ── Pemasangan ke UI yang ada ────────────────────────────────
+(function v3mount(){
+  const tabs = document.getElementById('tabs');
+  const mk = (name, label, svg)=>{
+    const t = document.createElement('div'); t.className='tab'; t.id='tabbtn-'+name; t.setAttribute('role','tab'); t.setAttribute('aria-selected','false'); t.setAttribute('aria-controls','panel-'+name); t.tabIndex=-1;
+    t.innerHTML = svg+`<span>${label}</span>`; t.onclick=()=>goTab(name); t.onmousedown=e=>e.preventDefault(); t.onkeydown=e=>tabKeydown(e,name);
+    tabs.appendChild(t); TAB_NAMES.push(name); MORE_TABS.push(name);
+  };
+  mk('proper','Kinerja Lingkungan','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg>');
+  mk('input','Input','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>');
+  const anchor = document.getElementById('panel-bmkg');
+  anchor.insertAdjacentHTML('afterend', `
+    <div class="panel" id="panel-proper" role="tabpanel"><div class="v3-scroll" id="v3ProperBody"></div></div>
+    <div class="panel" id="panel-input" role="tabpanel"><div class="v3-scroll">
+      <div class="seg" id="v3InputSeg" role="group" aria-label="Jenis input">${Object.keys(V3_FORMS).map(k=>`<button type="button" data-f="${k}" aria-pressed="false">${V3_FORMS[k].label}</button>`).join('')}</div>
+      <div id="v3InputBody" style="display:flex;flex-direction:column;gap:16px"></div>
+      <datalist id="v3PitList"></datalist>
+    </div></div>`);
+  document.getElementById('v3InputSeg').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; V3.inputTab=b.dataset.f; renderInput(); });
+  const grid = document.querySelector('#moreSheet .more-grid');
+  grid.insertAdjacentHTML('afterbegin', `<button class="more-it" data-go="proper" type="button"><span>🌿</span>Kinerja Lingkungan</button><button class="more-it" data-go="input" type="button"><span>✍️</span>Input lapangan</button>`);
+  if(API_URL) grid.insertAdjacentHTML('beforeend', `<button class="more-it" type="button" onclick="v3logout()"><span>🚪</span>Keluar</button>`);
+  // tombol pengguna & menu
+  const sync = document.getElementById('syncBtn');
+  sync.insertAdjacentHTML('afterend', `<button id="userBtn" type="button" onclick="v3toggleUserMenu()" aria-label="Akun"></button>`);
+  document.body.insertAdjacentHTML('beforeend', `
+    <div id="userMenu" role="dialog" aria-label="Akun"><b id="umName"></b><span id="umRole"></span>
+      <a class="hbtn" href="publik.html" target="_blank" rel="noopener" style="width:100%;justify-content:center;text-decoration:none;margin-bottom:8px">🌐 Halaman publik</a>
+      <button class="hbtn" type="button" onclick="v3logout()" style="width:100%;justify-content:center">Keluar</button></div>
+    <div id="loginScreen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <form class="login-card" onsubmit="v3doLogin(event)" novalidate>
+        <div class="login-brand"><div class="brand-logo"></div><div><div class="brand-name"><span class="aq">AQUA</span>MIN</div><div class="brand-sub">Arutmin Quick Water Monitoring</div></div></div>
+        <h2 id="loginTitle">Masuk</h2>
+        <p>Khusus tim internal. Gunakan email kantor dan PIN yang diberikan admin.</p>
+        <label>Email<input id="loginEmail" type="email" autocomplete="username" inputmode="email" required></label>
+        <label>PIN<input id="loginPin" type="password" autocomplete="current-password" inputmode="numeric" required></label>
+        <div class="login-err" id="loginErr" role="alert"></div>
+        <button class="hbtn pri" id="loginBtn" type="submit">Masuk</button>
+        <div class="login-foot"><span>Lupa PIN? Hubungi admin AQUAMIN.</span><a href="publik.html">Status publik →</a></div>
+      </form>
+    </div>`);
+  const bl = document.querySelector('.brand-logo'); const lb = document.querySelector('#loginScreen .brand-logo');
+  if(bl && lb) lb.innerHTML = bl.innerHTML;
+  try{ const e = localStorage.getItem('aquamin_last_email'); if(e) document.getElementById('loginEmail').value = e; }catch(_){}
+  const a = v3readAuth(); if(a){ V3.token=a.token; V3.user=a.user; v3renderUser(); }
+  // perpindahan tab
+  const _goTab = goTab;
+  goTab = function(name){
+    const r = _goTab.apply(this, arguments);
+    if(name==='proper') renderProper();
+    if(name==='input'){ v3fillPitLists(); renderInput(); }
+    return r;
+  };
+  // data CSV mode: tetap isi daftar pit
+  const _buildAll = buildAll;
+  buildAll = function(){ const r = _buildAll.apply(this, arguments); try{ v3fillPitLists(); if(activeTab==='proper') renderProper(); }catch(e){ console.warn(e); } return r; };
+})();
+
 </script>
 </body>
 </html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Info Status Air Tambang — AQUAMIN</title>
+<meta name="description" content="Status kesiagaan air di sekitar wilayah tambang untuk masyarakat.">
+<meta name="theme-color" content="#0E5F42">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--bg:#F3F6F4;--card:#fff;--t1:#14231C;--t2:#4A5D54;--t3:#7A8B83;--ln:rgba(20,35,28,.09);--green:#1E9B62;--yellow:#E0A100;--orange:#E8720C;--red:#D64545;--grey:#8D9BB3}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1512;--card:#15201B;--t1:#E8F1EC;--t2:#AFC2B8;--t3:#7F948A;--ln:rgba(255,255,255,.08)}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--t1);line-height:1.55}
+header{background:linear-gradient(135deg,#0E5F42,#1E9B62 60%,#2F6FD6 140%);color:#fff;padding:28px 18px 64px}
+.wrap{max-width:980px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:26px;letter-spacing:-.4px;line-height:1.2}
+header p{margin:0;opacity:.92;font-size:15px;max-width:640px}
+main{margin-top:-44px;padding:0 14px 40px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);border:1px solid var(--ln);margin-bottom:14px}
+.big{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.lamp{width:64px;height:64px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 8px color-mix(in srgb,currentColor 18%,transparent);background:currentColor}
+.big h2{margin:0;font-size:22px}
+.big p{margin:2px 0 0;color:var(--t2);font-size:14.5px}
+h3{margin:0 0 10px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{border:1px solid var(--ln);border-radius:16px;padding:14px;display:grid;gap:6px}
+.item b{font-size:16px}
+.pill{display:inline-block;color:#fff;font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:999px;width:max-content}
+.item small{color:var(--t2);font-size:13px}
+#map{height:340px;border-radius:16px;overflow:hidden}
+.legend{display:grid;gap:8px;font-size:14px}
+.legend div{display:flex;gap:10px;align-items:flex-start}
+.legend i{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.call{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.call a{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:14px;font-size:16px;min-height:48px}
+.demo{background:repeating-linear-gradient(135deg,rgba(224,161,0,.15),rgba(224,161,0,.15) 10px,transparent 10px,transparent 20px);border:1px dashed var(--yellow);border-radius:14px;padding:10px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+footer{color:var(--t3);font-size:13px;text-align:center;padding:0 16px 30px}
+.muted{color:var(--t3);font-size:13.5px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Info Status Air di Sekitar Tambang</h1>
+  <p>Informasi kesiagaan untuk masyarakat sekitar wilayah operasi. Diperbarui otomatis dari pemantauan air tambang dan prakiraan hujan.</p>
+</div></header>
+<main class="wrap">
+  <div id="demo"></div>
+  <section class="card big" id="overall" aria-live="polite"><div class="lamp" style="color:var(--grey)"></div><div><h2>Memuat status…</h2><p>Mohon tunggu sebentar.</p></div></section>
+  <section class="card"><h3>Status per desa</h3><div class="grid" id="desa"></div></section>
+  <section class="card"><h3>Peta</h3><div id="map" role="img" aria-label="Peta status desa"></div><p class="muted" style="margin:8px 0 0">Titik menunjukkan desa. Warna sesuai status kesiagaan.</p></section>
+  <section class="card"><h3>Status per wilayah tambang</h3><div class="grid" id="wilayah"></div></section>
+  <section class="card"><h3>Arti status</h3>
+    <div class="legend">
+      <div><i style="background:var(--green)"></i><span><b>AMAN</b> — kondisi normal.</span></div>
+      <div><i style="background:var(--yellow)"></i><span><b>WASPADA</b> — hujan cukup lebat diprakirakan atau air tambang di dekat desa mendekati batas. Perhatikan informasi berikutnya.</span></div>
+      <div><i style="background:var(--orange)"></i><span><b>SIAGA</b> — hujan lebat diprakirakan dalam 3 hari. Jauhi saluran/sungai saat hujan deras, amankan barang berharga.</span></div>
+      <div><i style="background:var(--red)"></i><span><b>BAHAYA</b> — ikuti arahan petugas dan aparat desa.</span></div>
+    </div>
+  </section>
+  <section class="card" id="kontakCard" style="display:none"><h3>Kontak darurat</h3><div class="call" id="kontak"></div><p class="muted" id="pesan" style="margin:10px 0 0"></p></section>
+</main>
+<footer>Diperbarui: <span id="upd">—</span> · Halaman ini tidak menampilkan data operasional rinci.</footer>
+<script>
+// URL web app Apps Script yang sama dengan API_URL di index.html
+const API_URL = '';
+const COL = {'AMAN':'#1E9B62','TIDAK ADA DATA':'#8D9BB3','WASPADA':'#E0A100','SIAGA':'#E8720C','BAHAYA':'#D64545'};
+const RANK = {'AMAN':0,'TIDAK ADA DATA':0,'WASPADA':1,'SIAGA':2,'BAHAYA':3};
+const TXT = {
+  'AMAN':'Kondisi normal di seluruh wilayah yang dipantau.',
+  'WASPADA':'Beberapa desa perlu waspada. Lihat rincian di bawah.',
+  'SIAGA':'Ada desa berstatus SIAGA. Ikuti informasi dari aparat desa.',
+  'BAHAYA':'Ada desa berstatus BAHAYA. Ikuti arahan petugas.',
+  'TIDAK ADA DATA':'Data belum tersedia.'
+};
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let map;
+function render(d, demo){
+  if(demo) document.getElementById('demo').innerHTML = '<div class="demo">⚠ CONTOH TAMPILAN — backend belum dihubungkan, status di bawah bukan kondisi sebenarnya.</div>';
+  let worst = 'AMAN';
+  (d.desa||[]).forEach(x=>{ if(RANK[x.status]>RANK[worst]) worst=x.status; });
+  (d.wilayah||[]).forEach(x=>{ if(RANK[x.status]>RANK[worst]) worst=x.status; });
+  document.getElementById('overall').innerHTML = `<div class="lamp" style="color:${COL[worst]}"></div><div><h2>Status umum: ${worst}</h2><p>${TXT[worst]}</p></div>`;
+  document.getElementById('desa').innerHTML = (d.desa||[]).length ? d.desa.map(x=>`<div class="item"><b>${esc(x.nama)}</b><span class="pill" style="background:${COL[x.status]||COL['TIDAK ADA DATA']}">${esc(x.status)}</span>${x.sebab&&x.sebab.length?`<small>${esc(x.sebab.join('; '))}</small>`:'<small>Tidak ada peringatan.</small>'}${x.hujan3h!=null&&!(x.sebab||[]).some(t=>/hujan/.test(t))?`<small>Prakiraan hujan 3 hari: ${Math.round(x.hujan3h)} mm</small>`:''}</div>`).join('') : '<p class="muted">Belum ada desa yang didaftarkan.</p>';
+  document.getElementById('wilayah').innerHTML = (d.wilayah||[]).map(x=>`<div class="item"><b>${esc(x.area)}</b><span class="pill" style="background:${COL[x.status]||COL['TIDAK ADA DATA']}">${esc(x.status)}</span></div>`).join('') || '<p class="muted">—</p>';
+  if(d.kontak||d.pesan){
+    document.getElementById('kontakCard').style.display='';
+    if(d.kontak){ const tel = String(d.kontak).replace(/[^\d+]/g,''); document.getElementById('kontak').innerHTML = `<a href="tel:${esc(tel)}">📞 ${esc(d.kontak)}</a>`; }
+    document.getElementById('pesan').textContent = d.pesan||'';
+  }
+  document.getElementById('upd').textContent = d.updated ? new Date(d.updated).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}) : '—';
+  if(!map){ map = L.map('map',{scrollWheelZoom:false}); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17, attribution:'© OpenStreetMap'}).addTo(map); }
+  const pts=[];
+  (d.desa||[]).forEach(x=>{ if(x.lat==null||x.lon==null) return; L.circleMarker([x.lat,x.lon],{radius:12,color:'#fff',weight:3,fillColor:COL[x.status]||COL['TIDAK ADA DATA'],fillOpacity:.95}).bindPopup(`<b>${esc(x.nama)}</b><br>${esc(x.status)}`).addTo(map); pts.push([x.lat,x.lon]); });
+  if(pts.length) map.fitBounds(L.latLngBounds(pts).pad(.4),{maxZoom:13}); else map.setView([-3.75,115.6],9);
+}
+const DEMO = {updated:new Date().toISOString(), kontak:'', pesan:'',
+  wilayah:[{area:'Wilayah A',status:'AMAN'},{area:'Wilayah B',status:'WASPADA'}],
+  desa:[{nama:'Desa Contoh Satu',status:'AMAN',lat:-3.80,lon:115.62,sebab:[],hujan3h:12},{nama:'Desa Contoh Dua',status:'WASPADA',lat:-3.77,lon:115.66,sebab:['prakiraan hujan 63 mm dalam 3 hari'],hujan3h:63}]};
+async function load(){
+  if(!API_URL){ render(DEMO,true); return; }
+  try{
+    const r = await fetch(API_URL+'?action=public&_='+Date.now()); const d = await r.json();
+    if(!d.ok) throw new Error(d.error||'gagal');
+    try{ localStorage.setItem('aquamin_public_v1', JSON.stringify(d)); }catch(e){}
+    render(d,false);
+  }catch(e){
+    let c=null; try{ c=JSON.parse(localStorage.getItem('aquamin_public_v1')||'null'); }catch(_){}
+    if(c) render(c,false); else document.getElementById('overall').innerHTML = '<div class="lamp" style="color:var(--grey)"></div><div><h2>Gagal memuat</h2><p>Periksa koneksi internet lalu muat ulang halaman.</p></div>';
+  }
+}
+load(); setInterval(load, 10*60*1000);
+</script>
+</body>
+</html>
