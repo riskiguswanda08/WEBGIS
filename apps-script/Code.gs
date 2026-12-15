@@ -32,7 +32,7 @@ const CFG = {
   RISE_WINDOW_DAYS: 7,            // ... dalam 7 hari → kirim peringatan
   STALE_DAYS: 7,                  // pit tak diukur > 7 hari disebut di ringkasan
   DAILY_HOUR: 7,                  // ringkasan harian dikirim sekitar jam 07.00
-  APP_URL: ''                     // link AQUAMIN (GitHub Pages), untuk tautan di pesan
+  APP_URL: 'https://riskiguswanda08.github.io/WEBGIS/' // link AQUAMIN (GitHub Pages), untuk tautan di pesan
 };
 
 // ═══════════════ SETUP SEKALI JALAN ═══════════════
